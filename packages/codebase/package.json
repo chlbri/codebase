@@ -2,26 +2,28 @@
   "name": "@bemedev/codebase",
   "version": "2.9.0",
   "description": "The CLI for to generate codebase, and import partially a library. From @bemedev.",
-  "author": {
-    "email": "bri_lvi@icloud.com",
-    "name": "chlbri",
-    "url": "https://bemedev.vercel.app"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/chlbri/codebase"
-  },
+  "keywords": [
+    "cli",
+    "codebase",
+    "codebase analysis",
+    "codebase automation",
+    "codebase documentation",
+    "codebase generator",
+    "codebase importer",
+    "codebase maintenance",
+    "codebase management",
+    "codebase optimization",
+    "codebase refactoring",
+    "codebase visualization",
+    "json",
+    "partial dependency",
+    "partial installation"
+  ],
   "license": "MIT",
-  "type": "module",
-  "main": "lib/index.js",
-  "types": "lib/index.d.ts",
-  "module": "lib/index.js",
-  "exports": {
-    ".": {
-      "types": "./lib/index.d.ts",
-      "import": "./lib/index.js",
-      "require": "./lib/index.cjs"
-    }
+  "author": {
+    "name": "chlbri",
+    "email": "bri_lvi@icloud.com",
+    "url": "https://bemedev.vercel.app"
   },
   "maintainers": [
     {
@@ -37,84 +39,48 @@
       "url": "https://bemedev.vercel.app"
     }
   ],
-  "keywords": [
-    "codebase",
-    "codebase analysis",
-    "codebase automation",
-    "codebase documentation",
-    "codebase generator",
-    "codebase importer",
-    "codebase management",
-    "codebase maintenance",
-    "codebase optimization",
-    "codebase refactoring",
-    "codebase visualization",
-    "cli",
-    "json",
-    "partial dependency",
-    "partial installation"
-  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chlbri/codebase"
+  },
+  "bin": "lib/cli/index.js",
   "files": [
     "lib",
     "package.json"
   ],
-  "engines": {
-    "node": ">=24"
-  },
-  "bin": "lib/cli/index.js",
-  "scripts": {
-    "build": "pnpm rm:lib && pnpm run codegen && pnpm run rolldown && chmod +x lib/cli/index.js",
-    "_ci": "pnpm run config:off && pnpm run lint && pnpm run test",
-    "ci": "CI_START=$(date +%s) && pnpm run _ci && pnpm run p-q  && echo \"\n✅ CI takes $(($(date +%s) - CI_START))s\n\"",
-    "codegen": "tsx ./src/cli/index.ts",
-    "config": "pnpm install",
-    "config:off": "pnpm run config --offline",
-    "fmt": "oxfmt",
-    "fmt:check": "oxfmt --check",
-    "lint": "pnpm run fmt && pnpm run lint:fix",
-    "lint:fix": "oxlint --fix",
-    "lint:watch": "onchange --await-write-finish 1500 -d 10000 -v \"**/*.ts\" -- pnpm run lint",
-    "p-q": "pretty-quick",
-    "posttest": "pnpm run fmt",
-    "prepublishOnly": "",
-    "pretest": "pnpm run build && pnpm run size",
-    "rinit": "pnpm run rm && pnpm run config",
-    "rinit:off": "pnpm run rm && pnpm run config:off",
-    "rimraf": "pnpx rimraf -rf",
-    "rm": "pnpm run rimraf -- node_modules pnpm-lock.yaml",
-    "rm:lib": "pnpm run rimraf -- lib",
-    "rolldown": "rolldown -c",
-    "size": "size-limit",
-    "test": "pnpm run test:coverage",
-    "test:coverage": "vitest run",
-    "test:only": "pnpm run test:coverage --no-coverage",
-    "test:ui": "vitest --ui",
-    "test:watch": "vitest",
-    "upgrade": "pnpm upgrade --latest"
-  },
-  "size-limit": [
-    {
-      "path": "lib/*.js",
-      "limit": "10 KB"
-    },
-    {
-      "path": "lib/*.cjs",
-      "limit": "10 KB"
+  "type": "module",
+  "main": "lib/index.js",
+  "module": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/index.js"
     }
-  ],
-  "devDependencies": {
-    "@bemedev/dev-utils": "^1.1.0",
-    "@size-limit/file": "^12.1.0",
-    "@types/node": "^26.1.1",
-    "rolldown": "^1.2.0",
-    "size-limit": "^12.1.0",
-    "tsx": "^4.23.1"
+  },
+  "scripts": {
+    "p-q": "pretty-quick",
+    "posttest": "vp fmt",
+    "pretest": "vp run pack",
+    "rm:lib": "vp dlx rimraf ./lib",
+    "publish:first": "vp run pretest && pnpm publish --access public --no-git-checks",
+    "test:coverage": "vp test run",
+    "test": "vp run test:coverage --no-coverage",
+    "test:only": "vp run test",
+    "test:watch": "vp test"
   },
   "dependencies": {
-    "cmd-ts": "^0.15.0",
-    "edit-json-file": "^1.8.1",
-    "ts-morph": "^28.0.0",
-    "typescript": "6.0.3",
-    "valibot": "^1.4.2"
+    "cmd-ts": "catalog:",
+    "edit-json-file": "catalog:",
+    "ts-morph": "catalog:",
+    "typescript": "catalog:",
+    "valibot": "catalog:"
+  },
+  "devDependencies": {
+    "@bemedev/dev-utils": "catalog:",
+    "@size-limit/file": "catalog:",
+    "@types/edit-json-file": "catalog:",
+    "size-limit": "catalog:",
+    "vite-plus": "catalog:"
   }
 }

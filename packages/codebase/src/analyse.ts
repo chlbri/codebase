@@ -1,6 +1,8 @@
 import { join, relative } from 'path';
+
 import { Project } from 'ts-morph';
 import * as v from 'valibot';
+
 import { addJSDocToSourceText } from './analyse.utils';
 import { analyzeExports } from './exports';
 import { toArray } from './helpers';
@@ -8,18 +10,12 @@ import { analyzeImports, buildImportStrings } from './imports';
 import { CodebaseAnalysisSchema } from './schemas';
 import { pathToDotNotation } from './utils';
 
-export type AnalyzeOptions = {
-  src: string;
-  excludes?: string | string[];
-};
+export type AnalyzeOptions = { src: string; excludes?: string | string[] };
 
 /**
  * Analyzes all TypeScript files in src/ (except src/scripts/)
  */
-export const analyze = ({
-  src,
-  excludes: _excludes,
-}: AnalyzeOptions) => {
+export const analyze = ({ src, excludes: _excludes }: AnalyzeOptions) => {
   console.log('🔍 Codebase analysis in progress...');
   const excludes = toArray(_excludes);
 
@@ -85,15 +81,11 @@ ${_text}
 
     // #region Display analysis progress in increments of 50
     if (processedCount % 50 === 0) {
-      console.log(
-        `📊 Analyzed ${processedCount}/${sourceFiles.length} files...`,
-      );
+      console.log(`📊 Analyzed ${processedCount}/${sourceFiles.length} files...`);
     }
     // #endregion
   }
 
-  console.log(
-    `✅ Analysis completed: ${processedCount} files analyzed`,
-  );
+  console.log(`✅ Analysis completed: ${processedCount} files analyzed`);
   return v.parse(CodebaseAnalysisSchema, analysis);
 };

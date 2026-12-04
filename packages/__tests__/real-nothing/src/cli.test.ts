@@ -1,15 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import code from '../.codebase.json';
 
-import {
-  add,
-  cleanup,
-  init,
-  lift,
-  remove,
-  softInit,
-} from '@bemedev/codebase';
+import { add, cleanup, init, lift, remove, softInit } from '@bemedev/codebase';
+
+import code from '../.codebase.json';
 
 describe('CLI', () => {
   const FILES = [
@@ -47,30 +41,22 @@ describe('CLI', () => {
     describe('#02 => Folders initialization', () => {
       describe('#01 => json config', () => {
         test('#01 => File exists', () => {
-          const exists = existsSync(
-            join(process.cwd(), '.bemedev.json'),
-          );
+          const exists = existsSync(join(process.cwd(), '.bemedev.json'));
           expect(exists).toBe(true);
         });
 
         describe('#02 => File is valid', () => {
           let obj: any;
           beforeAll(() => {
-            const json = readFileSync(
-              join(process.cwd(), '.bemedev.json'),
-              {
-                encoding: 'utf-8',
-              },
-            );
+            const json = readFileSync(join(process.cwd(), '.bemedev.json'), {
+              encoding: 'utf-8',
+            });
             obj = JSON.parse(json);
           });
 
-          test.each(['path', 'files', 'version'])(
-            `#0%# => Has "%s" key`,
-            key => {
-              expect(obj).toHaveProperty(key);
-            },
-          );
+          test.each(['path', 'files', 'version'])(`#0%# => Has "%s" key`, key => {
+            expect(obj).toHaveProperty(key);
+          });
 
           test('#03 => Files are added', () => {
             const files = obj.files;
@@ -91,9 +77,7 @@ describe('CLI', () => {
     describe('#02 => File is updated', () => {
       let obj: any;
       beforeAll(() => {
-        const json = readFileSync(jsonPath, {
-          encoding: 'utf-8',
-        });
+        const json = readFileSync(jsonPath, { encoding: 'utf-8' });
         obj = JSON.parse(json);
       });
 
@@ -110,9 +94,7 @@ describe('CLI', () => {
       });
 
       test('04 => New file added : "features/arrays/castings/tuple/index"', () => {
-        expect(obj.files).toContain(
-          'features/arrays/castings/tuple/index',
-        );
+        expect(obj.files).toContain('features/arrays/castings/tuple/index');
       });
 
       test('05 => Only 3 files are added', () => {
@@ -129,9 +111,7 @@ describe('CLI', () => {
     describe('#02 => File is updated', () => {
       let obj: any;
       beforeAll(() => {
-        const json = readFileSync(jsonPath, {
-          encoding: 'utf-8',
-        });
+        const json = readFileSync(jsonPath, { encoding: 'utf-8' });
         obj = JSON.parse(json);
       });
 
@@ -153,9 +133,7 @@ describe('CLI', () => {
     describe('#04 => File is updated', () => {
       let obj: any;
       beforeAll(() => {
-        const json = readFileSync(jsonPath, {
-          encoding: 'utf-8',
-        });
+        const json = readFileSync(jsonPath, { encoding: 'utf-8' });
         obj = JSON.parse(json);
       });
 
@@ -175,18 +153,12 @@ describe('CLI', () => {
       });
     });
 
-    test(
-      `#05 => Lift`,
-      () => lift(code.CODEBASE_ANALYSIS as any, json),
-      60_000,
-    );
+    test(`#05 => Lift`, () => lift(code.CODEBASE_ANALYSIS as any, json), 60_000);
 
     describe('#06 => FolderPath removed and JSONPATH changed', () => {
       let obj: any;
       beforeAll(() => {
-        const json = readFileSync(jsonPath, {
-          encoding: 'utf-8',
-        });
+        const json = readFileSync(jsonPath, { encoding: 'utf-8' });
         obj = JSON.parse(json);
       });
       test('#01 => FolderPath removed', () => {
@@ -202,22 +174,14 @@ describe('CLI', () => {
 
     test(
       `#07 => softInit`,
-      () =>
-        softInit(code.CODEBASE_ANALYSIS as any, {
-          root,
-          json,
-          path,
-          bin,
-        }),
+      () => softInit(code.CODEBASE_ANALYSIS as any, { root, json, path, bin }),
       60_000,
     );
 
     describe('#06 => FolderPath is recreated and JSONPATH changed', () => {
       let obj: any;
       beforeAll(() => {
-        const json = readFileSync(jsonPath, {
-          encoding: 'utf-8',
-        });
+        const json = readFileSync(jsonPath, { encoding: 'utf-8' });
         obj = JSON.parse(json);
       });
 
@@ -227,12 +191,9 @@ describe('CLI', () => {
       });
 
       describe('#02 => paths', () => {
-        test.each(['path', 'files', 'version'])(
-          `#0%# => Has "%s" key`,
-          key => {
-            expect(obj).toHaveProperty(key);
-          },
-        );
+        test.each(['path', 'files', 'version'])(`#0%# => Has "%s" key`, key => {
+          expect(obj).toHaveProperty(key);
+        });
       });
 
       test('#03 => json.files is rinit', () => {

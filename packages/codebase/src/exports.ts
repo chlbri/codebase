@@ -1,4 +1,5 @@
 import { SourceFile, SyntaxKind } from 'ts-morph';
+
 import { resolveModuleSpecifier } from './helpers';
 import type { ExportInfo } from './schemas';
 
@@ -17,15 +18,8 @@ export const analyzeExports = (sourceFile: SourceFile) => {
     const namedExports = exportDecl.getNamedExports();
     namedExports.forEach(namedExport => {
       const aliasNode = namedExport.getAliasNode();
-      const name = aliasNode
-        ? aliasNode.getText()
-        : namedExport.getName();
-      exports.push({
-        name,
-        kind: 'named',
-        text: exportText,
-        moduleSpecifier,
-      });
+      const name = aliasNode ? aliasNode.getText() : namedExport.getName();
+      exports.push({ name, kind: 'named', text: exportText, moduleSpecifier });
     });
 
     // Namespace export (export * from '...' or export * as ns from '...')

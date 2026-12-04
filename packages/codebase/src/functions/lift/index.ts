@@ -1,7 +1,9 @@
-import edit from 'edit-json-file';
 import { existsSync } from 'fs';
 import { join } from 'path';
+
+import edit from 'edit-json-file';
 import { Project } from 'ts-morph';
+
 import { PATH_PROPERTY } from '../../constants';
 import { consoleStars, getFolderPath } from '../../helpers';
 import { CodebaseAnalysis } from '../../schemas';
@@ -39,12 +41,7 @@ const _lift = (
   console.log('📂 Lifting the codebase ....');
   consoleStars();
 
-  const out: LiftOutput = {
-    tokens: [],
-    imports: [],
-    directories: [],
-    files: [],
-  };
+  const out: LiftOutput = { tokens: [], imports: [], directories: [], files: [] };
 
   const folderPath = getFolderPath(root);
 
@@ -71,11 +68,12 @@ const _lift = (
     return filePath.startsWith(folderPath);
   };
 
-  const { outsideExports, outsideImports } =
-    getOutsideImportsAndExports(proj, isInsideFolder);
+  const { outsideExports, outsideImports } = getOutsideImportsAndExports(
+    proj,
+    isInsideFolder,
+  );
 
-  const checkEmpties =
-    outsideExports.length + outsideImports.length === 0;
+  const checkEmpties = outsideExports.length + outsideImports.length === 0;
   if (checkEmpties) {
     console.log('Nothing exported, cleanup');
     cleanup.files(jsonConfigPath);
@@ -104,13 +102,7 @@ const _lift = (
     out,
   );
 
-  removeUnusedImports(
-    proj,
-    isInsideFolder,
-    exceptions,
-    outsideExports,
-    out,
-  );
+  removeUnusedImports(proj, isInsideFolder, exceptions, outsideExports, out);
 
   console.log();
   console.log();
@@ -215,11 +207,5 @@ export const lift = (
     throw new Error('Root path not found in codebase configuration.');
   }
 
-  return _lift(
-    root,
-    jsonConfigPath,
-    CODEBASE_ANALYSIS,
-    exceptions,
-    project,
-  );
+  return _lift(root, jsonConfigPath, CODEBASE_ANALYSIS, exceptions, project);
 };

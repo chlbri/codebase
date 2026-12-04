@@ -1,12 +1,11 @@
-import edit from 'edit-json-file';
 import { existsSync } from 'fs';
 import { join, relative, resolve } from 'path';
+
+import edit from 'edit-json-file';
 import { Project } from 'ts-morph';
+
 import { FILES_PROPERTY } from '../../constants';
-import {
-  hasNoDeclarations,
-  resolveModuleSpecifier,
-} from '../../helpers';
+import { hasNoDeclarations, resolveModuleSpecifier } from '../../helpers';
 
 /**
  * Searches the target directory for source files that have become completely empty.
@@ -25,9 +24,7 @@ export const cleanEmptySourceFiles = (
   isInsideFolder: (filePath: string) => boolean,
   folderPath: string,
   jsonConfigPath: string,
-  counter: {
-    files: string[];
-  },
+  counter: { files: string[] },
 ) => {
   const sourceFiles = project.getSourceFiles();
   const emptyFiles = sourceFiles.filter(

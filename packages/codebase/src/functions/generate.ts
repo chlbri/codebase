@@ -1,5 +1,6 @@
 import { writeFileSync } from 'fs';
 import { relative } from 'path';
+
 import { analyze } from '../analyse';
 import { DEFAULT_CODEBASE_FILE, SRC_DIR } from '../constants';
 import { CodebaseAnalysis } from '../schemas';
@@ -19,10 +20,7 @@ export const transformJSON = (data: CodebaseAnalysis) => {
   let files = 0;
 
   const entries = Object.entries(data).map(
-    ([
-      key,
-      { imports: _imports, relativePath, text, exports: _exports },
-    ]) => {
+    ([key, { imports: _imports, relativePath, text, exports: _exports }]) => {
       imports += _imports.length;
       exports += _exports?.length ?? 0;
       files++;
@@ -42,16 +40,9 @@ export const transformJSON = (data: CodebaseAnalysis) => {
 
   const CODEBASE_ANALYSIS = Object.fromEntries(entries);
 
-  const STATS = {
-    files,
-    imports,
-    exports,
-  };
+  const STATS = { files, imports, exports };
 
-  return {
-    STATS,
-    CODEBASE_ANALYSIS,
-  };
+  return { STATS, CODEBASE_ANALYSIS };
 };
 
 export type GenerateOptions = {
@@ -86,9 +77,7 @@ export const generate = ({
     const json = JSON.stringify(transformed, null, 2);
     writeFileSync(_output, json);
 
-    console.log(
-      `📁 Analysis saved in: ${relative(process.cwd(), _output)}`,
-    );
+    console.log(`📁 Analysis saved in: ${relative(process.cwd(), _output)}`);
     console.log(`📊 Statistics:`);
     console.log(`   - Files analyzed: ${transformed.STATS.files}`);
     console.log(`   - Total imports: ${transformed.STATS.imports}`);

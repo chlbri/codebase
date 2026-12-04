@@ -1,6 +1,8 @@
 import { existsSync, mkdirSync, writeFileSync } from 'fs';
 import { dirname, join, relative, resolve, parse } from 'path';
+
 import type { SourceFile } from 'ts-morph';
+
 import { REPLACERS } from './constants';
 import { FileAnalysis, type CodebaseAnalysis } from './schemas';
 
@@ -37,10 +39,7 @@ const _resolveModuleSpecifier = (
       }
 
       // Calculate the relative path from the current source file
-      const sourceFileDir = relative(
-        process.cwd(),
-        sourceFile.getDirectoryPath(),
-      );
+      const sourceFileDir = relative(process.cwd(), sourceFile.getDirectoryPath());
       const relativePath = relative(sourceFileDir, relativedPath);
 
       // Make sure the relative path starts with ./ or ../
@@ -59,10 +58,7 @@ export const resolveModuleSpecifier = (
   sourceFile: SourceFile,
   moduleSpecifier: string,
 ): string => {
-  return _resolveModuleSpecifier(sourceFile, moduleSpecifier).replace(
-    /\.tsx?$/,
-    '',
-  );
+  return _resolveModuleSpecifier(sourceFile, moduleSpecifier).replace(/\.tsx?$/, '');
 };
 
 export type TransformModuleArgs = {
@@ -76,10 +72,7 @@ export const transformModule = ({
   relativePath,
   moduleSpecifier,
 }: TransformModuleArgs) => {
-  const out = relative(
-    cwd,
-    resolve(dirname(relativePath), moduleSpecifier),
-  );
+  const out = relative(cwd, resolve(dirname(relativePath), moduleSpecifier));
 
   return out;
 };
@@ -150,18 +143,14 @@ export const createTypesStructure = (
 
   const PATHS: string[] = [];
 
-  console.log(
-    `🔧 Creating types structure (${entries.length} files)...`,
-  );
+  console.log(`🔧 Creating types structure (${entries.length} files)...`);
 
   for (const [, fileAnalysis] of entries) {
     try {
       const file = writeFileAnalysis(fileAnalysis, folderPath);
       if (file) PATHS.push(file);
     } catch {
-      console.error(
-        `❌ Error creating the file ${fileAnalysis.relativePath}:`,
-      );
+      console.error(`❌ Error creating the file ${fileAnalysis.relativePath}:`);
     }
   }
 
@@ -176,12 +165,10 @@ export const createTypesStructure = (
  * @returns `true` if the file has no declarations; `false` otherwise.
  */
 export const hasNoDeclarations = (sourceFile: SourceFile): boolean => {
-  const hasLiveReExports = sourceFile
-    .getExportDeclarations()
-    .some(decl => {
-      const target = decl.getModuleSpecifierSourceFile();
-      return target && !target.wasForgotten();
-    });
+  const hasLiveReExports = sourceFile.getExportDeclarations().some(decl => {
+    const target = decl.getModuleSpecifierSourceFile();
+    return target && !target.wasForgotten();
+  });
 
   return (
     sourceFile.getClasses().length === 0 &&

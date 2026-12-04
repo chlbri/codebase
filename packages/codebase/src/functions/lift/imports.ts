@@ -23,9 +23,7 @@ export const removeUnusedImports = (
   isInsideFolder: (filePath: string) => boolean,
   exceptions: string[],
   outsideExportDecls: Node[],
-  counter: {
-    imports: string[];
-  },
+  counter: { imports: string[] },
 ): boolean => {
   const importDeclarations = project
     .getSourceFiles()
@@ -52,9 +50,7 @@ export const removeUnusedImports = (
 
       const isProtected =
         exceptions.includes(name) ||
-        nameNode
-          .getDefinitionNodes()
-          .some(def => outsideExportDecls.includes(def));
+        nameNode.getDefinitionNodes().some(def => outsideExportDecls.includes(def));
 
       if (!isTypeImport && isProtected) continue;
 

@@ -1,18 +1,14 @@
 import { createTests } from '@bemedev/dev-utils/vitest-extended';
 import { Project } from 'ts-morph';
-import { describe } from 'vitest';
+import { describe } from 'vite-plus/test';
+
 import { analyzeImports } from './imports';
 
 describe('resolveModuleSpecifier inside paths', () => {
   const { acceptation, success } = createTests(analyzeImports);
   describe('#00 => acceptation', acceptation);
   const project = new Project({
-    compilerOptions: {
-      baseUrl: '.',
-      paths: {
-        '#/*': ['./src/*'],
-      },
-    },
+    compilerOptions: { baseUrl: '.', paths: { '#/*': ['./src/*'] } },
   });
 
   // Create a virtual file to analyze its imports

@@ -1,8 +1,11 @@
-import edit, { JsonEditor } from 'edit-json-file';
 import { unlinkSync } from 'fs';
 import { join } from 'path';
-import { FILES_PROPERTY, PATH_PROPERTY } from '../constants';
+
+import edit, { JsonEditor } from 'edit-json-file';
+
 import { consoleStars, getFolderPath, transformModule } from '#helpers';
+
+import { FILES_PROPERTY, PATH_PROPERTY } from '../constants';
 import { CodebaseAnalysis, FileAnalysis } from '../schemas';
 
 /**
@@ -13,24 +16,14 @@ import { CodebaseAnalysis, FileAnalysis } from '../schemas';
  * @param files - List of codebase file keys to track and resolve modules against.
  * @returns An array of tuples mapping each entry key to the list of resolved codebase file keys it imports.
  */
-const transformModules = (
-  entries: [string, FileAnalysis][],
-  ...files: string[]
-) => {
+const transformModules = (entries: [string, FileAnalysis][], ...files: string[]) => {
   const cwd = process.cwd();
   const out = entries
-    .map(
-      ([key, { imports, relativePath }]) =>
-        [key, relativePath, imports] as const,
-    )
+    .map(([key, { imports, relativePath }]) => [key, relativePath, imports] as const)
     .map(([key, relativePath, imports]) => {
       const specifiers = imports
         .map(({ moduleSpecifier }) => {
-          return transformModule({
-            cwd,
-            relativePath,
-            moduleSpecifier,
-          });
+          return transformModule({ cwd, relativePath, moduleSpecifier });
         })
         .map(_path => [_path, `${_path}/index`]) // Add */index variants
         .flat()
@@ -73,9 +66,7 @@ export const remove = (
       files.includes(key),
     );
 
-    const entries = entries2.filter(([key]) =>
-      paths.some(p => key.startsWith(p)),
-    );
+    const entries = entries2.filter(([key]) => paths.some(p => key.startsWith(p)));
 
     // Check dependencies before deletion
     const safesToRemove: string[] = [];

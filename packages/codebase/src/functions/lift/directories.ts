@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, rmdirSync, statSync } from 'fs';
 import { join, relative, resolve } from 'path';
+
 import { Project } from 'ts-morph';
 
 /**
@@ -16,13 +17,10 @@ export const cleanEmptyDirectories = (
   project: Project,
   entriesWithExports: [string, any][],
   srcDir: string,
-  counter: {
-    directories: string[];
-  },
+  counter: { directories: string[] },
 ): number => {
   let deletedDirectories = 0;
-  if (!existsSync(dir) || !statSync(dir).isDirectory())
-    return deletedDirectories;
+  if (!existsSync(dir) || !statSync(dir).isDirectory()) return deletedDirectories;
 
   const files = readdirSync(dir);
   for (const file of files) {

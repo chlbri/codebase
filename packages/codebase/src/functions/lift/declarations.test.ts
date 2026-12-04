@@ -1,5 +1,6 @@
 import { Project } from 'ts-morph';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vite-plus/test';
+
 import { getOutsideImportsAndExports } from './declarations';
 
 describe('getOutsideImportsAndExports', () => {
@@ -23,13 +24,9 @@ describe('getOutsideImportsAndExports', () => {
     `,
     );
 
-    const isInsideFolder = (filePath: string) =>
-      filePath.includes('/folder/');
+    const isInsideFolder = (filePath: string) => filePath.includes('/folder/');
 
-    const { outsideImports } = getOutsideImportsAndExports(
-      project,
-      isInsideFolder,
-    );
+    const { outsideImports } = getOutsideImportsAndExports(project, isInsideFolder);
 
     expect(outsideImports.length).toBe(1);
     const defNode = outsideImports[0];
@@ -49,13 +46,9 @@ describe('getOutsideImportsAndExports', () => {
     `,
     );
 
-    const isInsideFolder = (filePath: string) =>
-      filePath.includes('/folder/');
+    const isInsideFolder = (filePath: string) => filePath.includes('/folder/');
 
-    const { outsideImports } = getOutsideImportsAndExports(
-      project,
-      isInsideFolder,
-    );
+    const { outsideImports } = getOutsideImportsAndExports(project, isInsideFolder);
 
     expect(outsideImports.length).toBe(0);
   });

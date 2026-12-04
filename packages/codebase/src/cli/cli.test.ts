@@ -2,6 +2,7 @@ import { decomposeKeys } from '@bemedev/decompose';
 import { run } from 'cmd-ts';
 import editJson from 'edit-json-file';
 import { safeParse } from 'valibot';
+
 import { DEFAULT_CODEBASE_FILE } from '../constants';
 import { CodebaseAnalysisSchema } from '../schemas';
 import { cli } from './cli';
@@ -52,10 +53,7 @@ describe('Test the .codebase analysis module', () => {
   });
 
   test('#07 => the JSON file respects the format', () => {
-    const actual = safeParse(
-      CodebaseAnalysisSchema,
-      json.CODEBASE_ANALYSIS,
-    ).success;
+    const actual = safeParse(CodebaseAnalysisSchema, json.CODEBASE_ANALYSIS).success;
 
     expect(actual).toBe(true);
   });

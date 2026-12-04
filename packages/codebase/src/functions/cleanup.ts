@@ -1,7 +1,10 @@
-import { getFolderPath } from '#helpers';
 import { existsSync, rmSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
+
 import edit from 'edit-json-file';
+
+import { getFolderPath } from '#helpers';
+
 import { PROPERTIES } from '../constants';
 
 /**

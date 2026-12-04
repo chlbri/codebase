@@ -1,15 +1,11 @@
 import { Project } from 'ts-morph';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vite-plus/test';
+
 import { analyzeExports } from './exports';
 
 describe('analyzeExports', () => {
   const project = new Project({
-    compilerOptions: {
-      baseUrl: '.',
-      paths: {
-        '#/*': ['./src/*'],
-      },
-    },
+    compilerOptions: { baseUrl: '.', paths: { '#/*': ['./src/*'] } },
   });
 
   test('resolves tsconfig paths and parses export aliases correctly', () => {

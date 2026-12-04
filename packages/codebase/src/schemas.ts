@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+
 import { PROPERTIES } from './constants';
 
 export const DeclarationKindSchema = v.picklist([
@@ -37,10 +38,7 @@ export const FileAnalysisSchema = v.object({
 });
 
 // Schema for CodebaseAnalysis
-export const CodebaseAnalysisSchema = v.record(
-  v.string(),
-  FileAnalysisSchema,
-);
+export const CodebaseAnalysisSchema = v.record(v.string(), FileAnalysisSchema);
 
 // Schema for analysis statistics
 export const AnalysisStatsSchema = v.object({
@@ -56,16 +54,10 @@ export const CodeAnalysisFileSchema = v.object({
 });
 
 // Types inferred from schemas
-export type DeclarationKind = v.InferOutput<
-  typeof DeclarationKindSchema
->;
+export type DeclarationKind = v.InferOutput<typeof DeclarationKindSchema>;
 export type ImportInfo = v.InferOutput<typeof ImportInfoSchema>;
 export type ExportInfo = v.InferOutput<typeof ExportInfoSchema>;
 export type FileAnalysis = v.InferOutput<typeof FileAnalysisSchema>;
-export type CodebaseAnalysis = v.InferOutput<
-  typeof CodebaseAnalysisSchema
->;
+export type CodebaseAnalysis = v.InferOutput<typeof CodebaseAnalysisSchema>;
 export type AnalysisStats = v.InferOutput<typeof AnalysisStatsSchema>;
-export type CodeAnalysisFile = v.InferOutput<
-  typeof CodeAnalysisFileSchema
->;
+export type CodeAnalysisFile = v.InferOutput<typeof CodeAnalysisFileSchema>;

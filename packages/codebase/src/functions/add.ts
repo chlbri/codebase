@@ -1,5 +1,7 @@
-import edit, { type JsonEditor } from 'edit-json-file';
 import { dirname, join, relative, resolve } from 'path';
+
+import edit, { type JsonEditor } from 'edit-json-file';
+
 import { FILES_PROPERTY, PATH_PROPERTY } from '../constants';
 import {
   consoleStars,
@@ -33,10 +35,7 @@ const processFileAnalysis = (
 
   const keys = Object.keys(CODEBASE_ANALYSIS);
   analysis.imports.forEach(({ moduleSpecifier }) => {
-    const _path = relative(
-      cwd,
-      resolve(dirname(relativePath), moduleSpecifier),
-    );
+    const _path = relative(cwd, resolve(dirname(relativePath), moduleSpecifier));
 
     const all = additionals
       .concat(pathsEntries)
@@ -46,8 +45,7 @@ const processFileAnalysis = (
     const canAdd = all.every(p => p !== _path);
     if (!canAdd) return;
 
-    const toAdd =
-      CODEBASE_ANALYSIS[_path] ?? CODEBASE_ANALYSIS[`${_path}/index`];
+    const toAdd = CODEBASE_ANALYSIS[_path] ?? CODEBASE_ANALYSIS[`${_path}/index`];
     if (!toAdd) return;
 
     additionals.push([_path, toAdd]);
@@ -60,9 +58,7 @@ const processFileAnalysis = (
         moduleSpecifier,
       });
 
-      const array = [_path, `${_path}/index`].filter(p =>
-        keys.includes(p),
-      );
+      const array = [_path, `${_path}/index`].filter(p => keys.includes(p));
 
       if (array.length < 1) return false;
       return array.every(p => !all.includes(p));

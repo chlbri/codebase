@@ -75,9 +75,7 @@ export const hasDeclaration = (exportLine: string): boolean => {
     trimmed.startsWith('export *') || // export * from
     trimmed.includes('} from ') || // export { a, b } from
     trimmed.match(/^export\s+\{[^}]*\}\s*;?\s*$/) || // export { a, b };
-    trimmed.match(
-      /^export\s+default\s+[a-zA-Z_$][a-zA-Z0-9_$]*\s*;?\s*$/,
-    ); // export default identifier;
+    trimmed.match(/^export\s+default\s+[a-zA-Z_$][a-zA-Z0-9_$]*\s*;?\s*$/); // export default identifier;
 
   // Re-exports and simple exports to exclude
   if (falsy) return false;
@@ -177,18 +175,14 @@ export const getDeclarationKind = (line: string): string => {
 /**
  * Adds JSDoc to exported expressions in the source text
  */
-export const addJSDocToSourceText = (
-  sourceFile: SourceFile,
-): string => {
+export const addJSDocToSourceText = (sourceFile: SourceFile): string => {
   // Get the text without imports from the start
   const fullText = sourceFile.getText();
   const imports = sourceFile
     .getImportDeclarations()
     .map(importDecl => importDecl.getText());
 
-  const linesWithoutImports = fullText
-    .replace(imports.join('\n'), '')
-    .trimStart();
+  const linesWithoutImports = fullText.replace(imports.join('\n'), '').trimStart();
 
   let modifiedText = linesWithoutImports;
 
@@ -202,18 +196,13 @@ export const addJSDocToSourceText = (
     const trimmedLine = line.trim();
 
     // Detect lines that start with export AND contain a declaration
-    if (
-      trimmedLine.startsWith('export ') &&
-      hasDeclaration(trimmedLine)
-    ) {
+    if (trimmedLine.startsWith('export ') && hasDeclaration(trimmedLine)) {
       // Calculate the position in the original text
       const position =
-        lines.slice(0, lineIndex).join('\n').length +
-        (lineIndex > 0 ? 1 : 0);
+        lines.slice(0, lineIndex).join('\n').length + (lineIndex > 0 ? 1 : 0);
 
       // Determine the export name and kind
-      const { exportName, declarationKind } =
-        extractExportDetails(trimmedLine);
+      const { exportName, declarationKind } = extractExportDetails(trimmedLine);
 
       const jsdoc = generateJSDoc(exportName, declarationKind);
       insertions.push({ position, jsdoc: `${jsdoc}\n` });
@@ -234,8 +223,7 @@ export const addJSDocToSourceText = (
       if (declarationName && isExportedLater(lines, declarationName)) {
         // Calculate the position in the original text
         const position =
-          lines.slice(0, lineIndex).join('\n').length +
-          (lineIndex > 0 ? 1 : 0);
+          lines.slice(0, lineIndex).join('\n').length + (lineIndex > 0 ? 1 : 0);
 
         const declarationKind = getDeclarationKind(trimmedLine);
         const jsdoc = generateJSDoc(declarationName, declarationKind);

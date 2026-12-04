@@ -31,18 +31,12 @@ export const getOutsideImportsAndExports = (
               return nsExport.getName() === name;
             } else {
               const targetSf = d.getModuleSpecifierSourceFile();
-              return (
-                targetSf?.getExportedDeclarations().has(name) ?? false
-              );
+              return targetSf?.getExportedDeclarations().has(name) ?? false;
             }
           }
           return d
             .getNamedExports()
-            .some(
-              n =>
-                n.getName() === name ||
-                n.getAliasNode()?.getText() === name,
-            );
+            .some(n => n.getName() === name || n.getAliasNode()?.getText() === name);
         });
 
         return isNamedExport;
@@ -74,9 +68,7 @@ export const getOutsideImportsAndExports = (
               const aliasedSym = sym.getAliasedSymbol();
               if (aliasedSym) {
                 for (const def of aliasedSym.getDeclarations()) {
-                  if (
-                    isInsideFolder(def.getSourceFile().getFilePath())
-                  ) {
+                  if (isInsideFolder(def.getSourceFile().getFilePath())) {
                     outsideImportsDecls.push(def);
                   }
                 }
@@ -111,14 +103,8 @@ export const getOutsideImportsAndExports = (
             for (const ref of refSymbol.getReferences()) {
               const parent = ref.getNode().getParent();
               if (parent && Node.isPropertyAccessExpression(parent)) {
-                for (const defNode of parent
-                  .getNameNode()
-                  .getDefinitionNodes()) {
-                  if (
-                    isInsideFolder(
-                      defNode.getSourceFile().getFilePath(),
-                    )
-                  ) {
+                for (const defNode of parent.getNameNode().getDefinitionNodes()) {
+                  if (isInsideFolder(defNode.getSourceFile().getFilePath())) {
                     outsideImportsDecls.push(defNode);
                   }
                 }
@@ -177,19 +163,12 @@ export const getOutsideImportsAndExports = (
   return { outsideExports, outsideImports };
 };
 
-const getDependencies = (
-  decl: Node,
-  allDeclarationsSet: Set<Node>,
-): Set<Node> => {
+const getDependencies = (decl: Node, allDeclarationsSet: Set<Node>): Set<Node> => {
   const deps = new Set<Node>();
-  const identifiers = [
-    ...decl.getDescendantsOfKind(SyntaxKind.Identifier),
-  ];
+  const identifiers = [...decl.getDescendantsOfKind(SyntaxKind.Identifier)];
   if (Node.isFunctionDeclaration(decl)) {
     for (const overload of decl.getOverloads()) {
-      identifiers.push(
-        ...overload.getDescendantsOfKind(SyntaxKind.Identifier),
-      );
+      identifiers.push(...overload.getDescendantsOfKind(SyntaxKind.Identifier));
     }
   }
   for (const id of identifiers) {
@@ -213,9 +192,7 @@ export const removeUnusedDeclarations = (
   exceptions: string[],
   outsideExports: Node[],
   outsideImports: Node[],
-  counter: {
-    tokens: string[];
-  },
+  counter: { tokens: string[] },
 ): boolean => {
   const allDeclarations = project
     .getSourceFiles()

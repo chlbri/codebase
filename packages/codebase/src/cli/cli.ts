@@ -1,4 +1,5 @@
 import { array, command, multioption, option, string } from 'cmd-ts';
+
 import { DEFAULT_CODEBASE_FILE } from '../constants';
 import { generate as handler } from '../functions/generate';
 import { BIN } from './constants';

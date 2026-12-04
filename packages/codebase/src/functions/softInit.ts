@@ -1,11 +1,9 @@
-import editJsonFile from 'edit-json-file';
 import { existsSync, mkdirSync, readFileSync } from 'fs';
 import { join, relative } from 'path';
-import {
-  DEFAULT_CLI_NAME,
-  DEFAULT_PATH_KEY,
-  PROPERTIES,
-} from '../constants';
+
+import editJsonFile from 'edit-json-file';
+
+import { DEFAULT_CLI_NAME, DEFAULT_PATH_KEY, PROPERTIES } from '../constants';
 import { createTypesStructure, getFolderPath } from '../helpers';
 import { CodebaseAnalysis } from '../schemas';
 import type { InitOptions } from './init';
@@ -27,12 +25,7 @@ import type { InitOptions } from './init';
  */
 export const softInit = (
   CODEBASE_ANALYSIS: CodebaseAnalysis,
-  {
-    root,
-    json,
-    path = DEFAULT_PATH_KEY,
-    bin = DEFAULT_CLI_NAME,
-  }: InitOptions,
+  { root, json, path = DEFAULT_PATH_KEY, bin = DEFAULT_CLI_NAME }: InitOptions,
 ) => {
   const cwd = process.cwd();
   const configFile = join(cwd, json);
@@ -53,16 +46,13 @@ export const softInit = (
   const relativePath = relative(process.cwd(), folderPath);
 
   const checkPaths =
-    tsconfig?.compilerOptions?.paths?.[path]?.[0] ===
-    `./${relativePath}/*`;
+    tsconfig?.compilerOptions?.paths?.[path]?.[0] === `./${relativePath}/*`;
 
   if (!checkPaths) return false;
 
   const files = new Set<string>();
   const jsonFile = editJsonFile(configFile);
-  (jsonFile.get(PROPERTIES.FILES) as string[])?.forEach(file =>
-    files.add(file),
-  );
+  (jsonFile.get(PROPERTIES.FILES) as string[])?.forEach(file => files.add(file));
 
   try {
     createTypesStructure(folderPath, CODEBASE_ANALYSIS).forEach(file =>

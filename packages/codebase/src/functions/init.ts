@@ -1,10 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { join, relative } from 'path';
-import {
-  DEFAULT_CLI_NAME,
-  DEFAULT_PATH_KEY,
-  PROPERTIES,
-} from '../constants';
+
+import { DEFAULT_CLI_NAME, DEFAULT_PATH_KEY, PROPERTIES } from '../constants';
 import { createTypesStructure, getFolderPath } from '../helpers';
 import { CodebaseAnalysis } from '../schemas';
 
@@ -45,12 +42,7 @@ export interface InitOptions {
  */
 export const init = (
   CODEBASE_ANALYSIS: CodebaseAnalysis,
-  {
-    root,
-    json,
-    path = DEFAULT_PATH_KEY,
-    bin = DEFAULT_CLI_NAME,
-  }: InitOptions,
+  { root, json, path = DEFAULT_PATH_KEY, bin = DEFAULT_CLI_NAME }: InitOptions,
 ) => {
   const cwd = process.cwd();
   const configFile = join(cwd, json);
@@ -99,11 +91,7 @@ export const init = (
 
       tsconfig.compilerOptions.paths[path] = [`./${relativePath}/*`];
 
-      writeFileSync(
-        tsconfigPath,
-        JSON.stringify(tsconfig, null, 2),
-        'utf8',
-      );
+      writeFileSync(tsconfigPath, JSON.stringify(tsconfig, null, 2), 'utf8');
       console.log(`✅ Path ${path} added to tsconfig.json`);
     } catch (error) {
       console.error(`❌ Error updating tsconfig.json:`, error);
@@ -122,11 +110,7 @@ export const init = (
   };
 
   try {
-    writeFileSync(
-      configFile,
-      JSON.stringify(jsonConfig, null, 2),
-      'utf8',
-    );
+    writeFileSync(configFile, JSON.stringify(jsonConfig, null, 2), 'utf8');
     console.log(`✅ File ${json} created at the root of the project`);
   } catch (error) {
     console.error(`❌ Error creating the file ${json}:`, error);

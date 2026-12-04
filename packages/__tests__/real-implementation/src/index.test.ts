@@ -1,13 +1,7 @@
-import { lift } from '@bemedev/codebase';
-import {
-  cpSync,
-  existsSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-} from 'fs';
+import { cpSync, existsSync, readdirSync, readFileSync, rmSync, statSync } from 'fs';
 import { join, relative } from 'path';
+
+import { lift } from '@bemedev/codebase';
 
 const pkgDir = process.cwd();
 const codebaseDir = join(pkgDir, 'src/.bemedev');
@@ -76,10 +70,8 @@ describe('Lift function', () => {
       .sort();
   }, 60000);
 
-  test('#01 => lift result is true', () =>
-    expect(result).toBeDefined());
-  test('#02 => file count is 27', () =>
-    expect(remaining.length).toBe(27));
+  test('#01 => lift result is true', () => expect(result).toBeDefined());
+  test('#02 => file count is 27', () => expect(remaining.length).toBe(27));
 
   test('#03 => matches the expected files list', () => {
     expect(remaining).toEqual([
@@ -120,10 +112,7 @@ describe('Lift function', () => {
   });
 
   test('#05 => preserves ParamsO and ParamsA in switch.ts', () => {
-    const switchPath = join(
-      codebaseDir,
-      'features/functions/functions/switch.ts',
-    );
+    const switchPath = join(codebaseDir, 'features/functions/functions/switch.ts');
     const content = readFileSync(switchPath, 'utf8');
     expect(content).toContain('type ParamsO');
     expect(content).toContain('type ParamsA');

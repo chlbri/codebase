@@ -1,13 +1,12 @@
 import { SourceFile, SyntaxKind } from 'ts-morph';
+
 import { resolveModuleSpecifier } from './helpers';
 import type { ImportInfo } from './schemas';
 
 /**
  * Analyzes a file's imports
  */
-export const analyzeImports = (
-  sourceFile: SourceFile,
-): ImportInfo[] => {
+export const analyzeImports = (sourceFile: SourceFile): ImportInfo[] => {
   const imports: ImportInfo[] = [];
 
   // Import declarations (import ... from '...')
@@ -16,10 +15,7 @@ export const analyzeImports = (
     const isTypeOnly = importDecl.isTypeOnly();
 
     const rawModuleSpecifier = importDecl.getModuleSpecifierValue();
-    const moduleSpecifier = resolveModuleSpecifier(
-      sourceFile,
-      rawModuleSpecifier,
-    );
+    const moduleSpecifier = resolveModuleSpecifier(sourceFile, rawModuleSpecifier);
 
     // Import default
     const defaultImport = importDecl.getDefaultImport();
@@ -55,41 +51,25 @@ export const analyzeImports = (
     }
 
     // Side-effect import (import '...')
-    if (
-      !defaultImport &&
-      !namespaceImport &&
-      namedImports.length === 0
-    ) {
-      imports.push({
-        moduleSpecifier,
-        kind: 'side-effect',
-        isTypeOnly,
-      });
+    if (!defaultImport && !namespaceImport && namedImports.length === 0) {
+      imports.push({ moduleSpecifier, kind: 'side-effect', isTypeOnly });
     }
   });
 
   // Dynamic imports (import('...'))
-  sourceFile
-    .getDescendantsOfKind(SyntaxKind.CallExpression)
-    .forEach(callExpr => {
-      if (
-        callExpr.getExpression().getKind() === SyntaxKind.ImportKeyword
-      ) {
-        const arg = callExpr.getArguments()[0];
-        if (arg && arg.getKind() === SyntaxKind.StringLiteral) {
-          const rawModuleSpecifier = arg.getText().replace(/['"]/g, '');
-          const moduleSpecifier = resolveModuleSpecifier(
-            sourceFile,
-            rawModuleSpecifier,
-          );
-          imports.push({
-            moduleSpecifier,
-            kind: 'side-effect',
-            isDynamic: true,
-          });
-        }
+  sourceFile.getDescendantsOfKind(SyntaxKind.CallExpression).forEach(callExpr => {
+    if (callExpr.getExpression().getKind() === SyntaxKind.ImportKeyword) {
+      const arg = callExpr.getArguments()[0];
+      if (arg && arg.getKind() === SyntaxKind.StringLiteral) {
+        const rawModuleSpecifier = arg.getText().replace(/['"]/g, '');
+        const moduleSpecifier = resolveModuleSpecifier(
+          sourceFile,
+          rawModuleSpecifier,
+        );
+        imports.push({ moduleSpecifier, kind: 'side-effect', isDynamic: true });
       }
-    });
+    }
+  });
 
   return imports;
 };
