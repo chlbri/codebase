@@ -4,7 +4,11 @@ import { join } from 'path';
 
 import { describe, expect, test, vi } from 'vite-plus/test';
 
-import { getPackageManager, installDependencies, runScripts } from './install';
+import {
+  getPackageManager,
+  installDependencies,
+  runScripts,
+} from '../../../../codebase/src/functions/install';
 
 vi.mock('child_process', () => ({
   execSync: vi.fn(),
@@ -58,6 +62,14 @@ describe('getPackageManager', () => {
 
   test('#04 => defaults to npm', () => {
     resetMocks();
+
+    expect(getPackageManager(cwd)).toBe('npm');
+  });
+
+  test('#05 => ignores an invalid package.json', () => {
+    resetMocks();
+    vi.mocked(existsSync).mockImplementation(path => path === packageJsonPath);
+    vi.mocked(readFileSync).mockImplementation(() => '{ invalid' as never);
 
     expect(getPackageManager(cwd)).toBe('npm');
   });

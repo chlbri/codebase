@@ -262,13 +262,15 @@ export default defineConfig({
         '**/src/core/helpers/**',
         '**/vitest.setup.ts',
         '**/lib/_virtual/**',
+        'packages/__backup/**',
       ],
     },
 
     projects: [
-      'packages/codebase/vite.config.ts',
+      'packages/__tests__/codebase/vite.config.ts',
       'packages/__tests__/real-implementation/vite.config.ts',
       'packages/__tests__/real-nothing/vite.config.ts',
+      'packages/__tests__/real-relift/vite.config.ts',
     ],
   },
 });

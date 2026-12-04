@@ -1,0 +1,5 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": { "paths": { "#helpers": ["../../codebase/src/helpers.ts"] } },
+  "exclude": ["./vite.config.ts", "./vitest.setup.ts"]
+}

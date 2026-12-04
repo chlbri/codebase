@@ -131,10 +131,14 @@ export const add = (
     );
 
     const analyses = Array.from(entries, ([, fileAnalysis]) => fileAnalysis);
-    const externalDependencies = analyses.flatMap(
-      ({ externalDependencies }) => externalDependencies ?? [],
+    const externalDependencies = Array.from(
+      new Set(
+        analyses.flatMap(({ externalDependencies }) => externalDependencies ?? []),
+      ),
     );
-    const scripts = analyses.flatMap(({ scripts }) => scripts ?? []);
+    const scripts = Array.from(
+      new Set(analyses.flatMap(({ scripts }) => scripts ?? [])),
+    );
 
     // Dependencies are added before running the scripts
     if (!installDependencies(externalDependencies, cwd)) return false;

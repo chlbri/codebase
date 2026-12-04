@@ -215,7 +215,6 @@ export const removeUnusedDeclarations = (
   const outsideImportsSet = new Set<Node>(outsideImports);
 
   for (const decl of allDeclarations) {
-    if (decl.wasForgotten()) continue;
     const nameNode = decl.getNameNode();
     if (!nameNode || !Node.isIdentifier(nameNode)) {
       keepSet.add(decl);
@@ -234,7 +233,6 @@ export const removeUnusedDeclarations = (
   // BFS / Traversal to find all reachable declarations (Secondary tokens)
   const queue = Array.from(keepSet);
   for (const decl of queue) {
-    if (decl.wasForgotten()) continue;
     const deps = getDependencies(decl, allDeclarationsSet);
     for (const dep of deps) {
       if (!keepSet.has(dep)) {
@@ -248,13 +246,11 @@ export const removeUnusedDeclarations = (
   let anyRemoved = false;
   for (const decl of allDeclarations) {
     if (!keepSet.has(decl)) {
-      if (!decl.wasForgotten()) {
-        const name = decl.getNameNode()?.getText() || 'unknown';
-        console.log('   🗑️  Removed token :', '`' + name + '`');
-        counter.tokens.push(name);
-        decl.remove();
-        anyRemoved = true;
-      }
+      const name = decl.getNameNode()!.getText();
+      console.log('   🗑️  Removed token :', '`' + name + '`');
+      counter.tokens.push(name);
+      decl.remove();
+      anyRemoved = true;
     }
   }
 

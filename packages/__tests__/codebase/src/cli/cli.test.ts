@@ -1,20 +1,37 @@
+import { fileURLToPath } from 'node:url';
+
 import { decomposeKeys } from '@bemedev/decompose';
 import { run } from 'cmd-ts';
 import editJson from 'edit-json-file';
 import { safeParse } from 'valibot';
+import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
 
-import { DEFAULT_CODEBASE_FILE } from '../constants';
-import { CodebaseAnalysisSchema } from '../schemas';
-import { cli } from './cli';
+const testDir = process.cwd();
+const libraryDir = fileURLToPath(new URL('../../../../codebase', import.meta.url));
 
 describe('Test the .codebase analysis module', () => {
   let json: any;
   let keys: string[] = [];
-  test('#00 => Generate the .json file', () => run(cli, []));
+  let cliModule: typeof import('../../../../codebase/src/cli/cli');
+  let constantsModule: typeof import('../../../../codebase/src/constants');
+  let schemasModule: typeof import('../../../../codebase/src/schemas');
+
+  beforeAll(async () => {
+    process.chdir(libraryDir);
+    cliModule = await import('../../../../codebase/src/cli/cli');
+    constantsModule = await import('../../../../codebase/src/constants');
+    schemasModule = await import('../../../../codebase/src/schemas');
+  });
+
+  afterAll(() => {
+    process.chdir(testDir);
+  });
+
+  test('#00 => Generate the .json file', () => run(cliModule.cli, []));
 
   test('#01 => Read the .json file', () => {
     console.warn('Reading JSON file...');
-    json = editJson(DEFAULT_CODEBASE_FILE).read();
+    json = editJson(constantsModule.DEFAULT_CODEBASE_FILE).read();
     console.warn('File read successfully!');
   });
 
@@ -53,7 +70,10 @@ describe('Test the .codebase analysis module', () => {
   });
 
   test('#07 => the JSON file respects the format', () => {
-    const actual = safeParse(CodebaseAnalysisSchema, json.CODEBASE_ANALYSIS).success;
+    const actual = safeParse(
+      schemasModule.CodebaseAnalysisSchema,
+      json.CODEBASE_ANALYSIS,
+    ).success;
 
     expect(actual).toBe(true);
   });

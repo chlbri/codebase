@@ -35,13 +35,11 @@ export const removeUnusedImports = (
   const defaultImpsToRemove: ImportDeclaration[] = [];
 
   for (const imp of importDeclarations) {
-    if (imp.wasForgotten()) continue;
     const sf = imp.getSourceFile();
 
     // 1. Named imports
     const namedImports = imp.getNamedImports();
     for (const spec of namedImports) {
-      if (spec.wasForgotten()) continue;
       const nameNode = spec.getNameNode();
       if (!Node.isIdentifier(nameNode)) continue;
 
@@ -123,33 +121,27 @@ export const removeUnusedImports = (
   };
 
   for (const spec of specsToDelete) {
-    if (!spec.wasForgotten()) {
-      log(spec);
-      spec.remove();
-      anyRemoved = true;
-    }
+    log(spec);
+    spec.remove();
+    anyRemoved = true;
   }
 
   for (const imp of defaultImpsToRemove) {
-    if (!imp.wasForgotten()) {
-      const hasNamed = imp.getNamedImports().length > 0;
-      const hasNamespace = !!imp.getNamespaceImport();
-      log(imp);
-      if (!hasNamed && !hasNamespace) {
-        imp.remove();
-      } else {
-        imp.removeDefaultImport();
-      }
-      anyRemoved = true;
+    const hasNamed = imp.getNamedImports().length > 0;
+    const hasNamespace = !!imp.getNamespaceImport();
+    log(imp);
+    if (!hasNamed && !hasNamespace) {
+      imp.remove();
+    } else {
+      imp.removeDefaultImport();
     }
+    anyRemoved = true;
   }
 
   for (const imp of impsToDelete) {
-    if (!imp.wasForgotten()) {
-      log(imp);
-      imp.remove();
-      anyRemoved = true;
-    }
+    log(imp);
+    imp.remove();
+    anyRemoved = true;
   }
 
   // 4. Empty import declarations

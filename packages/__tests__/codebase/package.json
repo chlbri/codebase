@@ -1,0 +1,21 @@
+{
+  "name": "codebase-tests",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vp test run",
+    "test:watch": "vp test"
+  },
+  "devDependencies": {
+    "@bemedev/codebase": "workspace:^",
+    "@bemedev/decompose": "catalog:",
+    "@bemedev/dev-utils": "catalog:",
+    "cmd-ts": "catalog:",
+    "edit-json-file": "catalog:",
+    "ts-morph": "catalog:",
+    "typescript": "catalog:",
+    "valibot": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}
