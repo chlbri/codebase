@@ -118,6 +118,66 @@ console.log(Fs, PathNS.join, DefaultImport, NSImport.qux, alias, fooString, miss
     );
     expect(importPaths.every(path => path.includes('/folder/'))).toBe(true);
   });
+
+  test('#04 => ignores string literal imports declared outside the folder', () => {
+    const project = new Project({ useInMemoryFileSystem: true });
+
+    project.createSourceFile('src/outside-lib.ts', 'export const external = 1;');
+    project.createSourceFile(
+      'src/consumer.ts',
+      `
+      import { "external" as alias } from './outside-lib';
+      console.log(alias);
+    `,
+    );
+    project.resolveSourceFileDependencies();
+
+    const isInsideFolder = (filePath: string) => filePath.includes('/folder/');
+
+    const { outsideImports } = getOutsideImportsAndExports(project, isInsideFolder);
+
+    expect(outsideImports).toEqual([]);
+  });
+
+  test('#05 => ignores namespace properties declared outside the folder', () => {
+    const project = new Project({ useInMemoryFileSystem: true });
+
+    project.createSourceFile('src/outside-lib.ts', 'export const external = 1;');
+    project.createSourceFile(
+      'src/consumer.ts',
+      `
+      import * as outside from './outside-lib';
+      console.log(outside.external);
+    `,
+    );
+    project.resolveSourceFileDependencies();
+
+    const isInsideFolder = (filePath: string) => filePath.includes('/folder/');
+
+    const { outsideImports } = getOutsideImportsAndExports(project, isInsideFolder);
+
+    expect(outsideImports).toEqual([]);
+  });
+
+  test('#06 => treats an export assignment as an outside export', () => {
+    const project = new Project({ useInMemoryFileSystem: true });
+
+    project.createSourceFile('src/folder/a.ts', 'const foo = 1; export { foo };');
+    project.createSourceFile(
+      'src/outside.ts',
+      `
+      import a = require('./folder/a');
+      export = a;
+    `,
+    );
+    project.resolveSourceFileDependencies();
+
+    const isInsideFolder = (filePath: string) => filePath.includes('/folder/');
+
+    const { outsideExports } = getOutsideImportsAndExports(project, isInsideFolder);
+
+    expect(outsideExports).toHaveLength(1);
+  });
 });
 
 describe('removeUnusedDeclarations', () => {
@@ -213,5 +273,45 @@ console.log(foo, bar);
       ),
     ).toBe(false);
     expect(counter.tokens).toEqual([]);
+  });
+
+  test('#03 => keeps a dependency shared by two kept declarations', () => {
+    const project = new Project({ useInMemoryFileSystem: true });
+
+    project.createSourceFile(
+      'src/folder/keep.ts',
+      `
+      const shared = 1;
+      export const foo = shared + 1;
+      export const bar = shared + 2;
+    `,
+    );
+    project.createSourceFile(
+      'src/outside.ts',
+      `
+      import { foo, bar } from './folder/keep';
+      console.log(foo, bar);
+    `,
+    );
+
+    project.resolveSourceFileDependencies();
+
+    const isInsideFolder = (filePath: string) => filePath.includes('/folder/');
+    const { outsideExports, outsideImports } = getOutsideImportsAndExports(
+      project,
+      isInsideFolder,
+    );
+    const counter = { tokens: [] as string[] };
+
+    const removed = removeUnusedDeclarations(
+      project,
+      isInsideFolder,
+      [],
+      outsideExports,
+      outsideImports,
+      counter,
+    );
+
+    expect(removed).toBe(false);
   });
 });

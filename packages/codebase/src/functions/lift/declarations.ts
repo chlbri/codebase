@@ -1,6 +1,5 @@
 import { Node, Project, SyntaxKind } from 'ts-morph';
 
-//TODO: handle cases of ourside exports "*"
 export const getOutsideImportsAndExports = (
   project: Project,
   isInsideFolder: (filePath: string) => boolean,
@@ -20,33 +19,9 @@ export const getOutsideImportsAndExports = (
     for (const [name, nameDecls] of exports) {
       if (name === 'default') continue;
 
-      const isExplicit = nameDecls.some(decl => {
-        const declPath = decl.getSourceFile().getFilePath();
-        if (!isInsideFolder(declPath)) return true;
-
-        const isNamedExport = sf.getExportDeclarations().some(d => {
-          if (d.isNamespaceExport()) {
-            const nsExport = d.getNamespaceExport();
-            if (nsExport) {
-              return nsExport.getName() === name;
-            } else {
-              const targetSf = d.getModuleSpecifierSourceFile();
-              return targetSf?.getExportedDeclarations().has(name) ?? false;
-            }
-          }
-          return d
-            .getNamedExports()
-            .some(n => n.getName() === name || n.getAliasNode()?.getText() === name);
-        });
-
-        return isNamedExport;
-      });
-
-      if (isExplicit) {
-        for (const decl of nameDecls) {
-          if (isInsideFolder(decl.getSourceFile().getFilePath())) {
-            outsideExportsDecls.push(decl);
-          }
+      for (const decl of nameDecls) {
+        if (isInsideFolder(decl.getSourceFile().getFilePath())) {
+          outsideExportsDecls.push(decl);
         }
       }
     }
@@ -62,20 +37,15 @@ export const getOutsideImportsAndExports = (
       for (const spec of imp.getNamedImports()) {
         const nameNode = spec.getNameNode();
         if (Node.isStringLiteral(nameNode)) {
-          const sym = spec.getSymbol();
-          if (sym) {
-            try {
-              const aliasedSym = sym.getAliasedSymbol();
-              if (aliasedSym) {
-                for (const def of aliasedSym.getDeclarations()) {
-                  if (isInsideFolder(def.getSourceFile().getFilePath())) {
-                    outsideImportsDecls.push(def);
-                  }
-                }
+          try {
+            const aliasedSym = spec.getSymbol()!.getAliasedSymbol()!;
+            for (const def of aliasedSym.getDeclarations()) {
+              if (isInsideFolder(def.getSourceFile().getFilePath())) {
+                outsideImportsDecls.push(def);
               }
-            } catch {
-              // ignore if getAliasedSymbol throws (e.g. for unresolved imports)
             }
+          } catch {
+            // ignore if getAliasedSymbol throws (e.g. for unresolved imports)
           }
         } else {
           for (const def of nameNode.getDefinitionNodes()) {

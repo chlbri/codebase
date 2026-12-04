@@ -63,11 +63,7 @@ export const removeUnusedImports = (
 
     // 2. Default import
     const defaultImport = imp.getDefaultImport();
-    if (
-      defaultImport &&
-      !defaultImport.wasForgotten() &&
-      Node.isIdentifier(defaultImport)
-    ) {
+    if (defaultImport && Node.isIdentifier(defaultImport)) {
       const name = defaultImport.getText();
       const isTypeImport = imp.isTypeOnly();
 
@@ -89,11 +85,7 @@ export const removeUnusedImports = (
 
     // 3. Namespace import
     const namespaceImport = imp.getNamespaceImport();
-    if (
-      namespaceImport &&
-      !namespaceImport.wasForgotten() &&
-      Node.isIdentifier(namespaceImport)
-    ) {
+    if (namespaceImport && Node.isIdentifier(namespaceImport)) {
       const name = namespaceImport.getText();
       const isTypeImport = imp.isTypeOnly();
 

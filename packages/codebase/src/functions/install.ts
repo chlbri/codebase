@@ -58,7 +58,7 @@ export const getPackageManager = (cwd = process.cwd()): PackageManager => {
   }
 
   const entry = LOCKFILES.find(([lockfile]) => existsSync(join(cwd, lockfile)));
-  return entry?.[1] ?? 'npm';
+  return entry ? entry[1] : 'npm';
 };
 
 /**
