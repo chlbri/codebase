@@ -14,6 +14,8 @@ source code.
 - **🔧 Automatic generation**: Creates detailed JSON analysis files
 - **⚡ Intuitive CLI**: Simple and effective command-line interface
 - **📦 Partial import**: Selective import of library parts
+- **📥 Dependency management**: Installs declared external dependencies and runs
+  scripts when adding files
 - **🎯 Flexible exclusion**: Ability to exclude specific files
 - **📈 Statistics**: Detailed reports about your codebase
 - **🧹 Code pruning**: Automatic removal of unused declarations, empty files, and
@@ -22,7 +24,8 @@ source code.
 ## 📋 Prerequisites
 
 - **Node.js** ≥ 24.0.0
-- **pnpm** (recommended) or npm/yarn
+- **pnpm** (recommended), or npm/yarn/bun — `add` detects the project package manager
+  from the `packageManager` field or a lockfile
 
 ## 🛠️ Installation
 
@@ -51,23 +54,24 @@ pnpm add -D @bemedev/codebase
 #### Generate a codebase analysis
 
 ```bash
-# Basic analysis - generates a codebase.json file
+# Basic analysis - generates a .codebase.json file
 codebase
 
-# Specify a custom output file
-codebase --output my-analysis.json
+# Specify a custom output file (a .codebase.json suffix is appended when missing)
+codebase --output my-analysis
 
-# Exclude specific files
-codebase --exclude node_modules dist lib build
+# Exclude specific files or folders (repeat the option for each pattern)
+codebase --excludes node_modules --excludes dist --excludes lib
 
 # Use short options
-codebase -o output.json node_modules dist
+codebase -o my-analysis -x node_modules -x dist
 ```
 
 #### Available options
 
-- `-o, --output <file>` : Output file (default: `codebase.json`)
-- `[excludes...]` : List of files/folders to exclude
+- `-o, --output <file>` : Output file (default: `.codebase.json`). A `.codebase.json`
+  suffix is appended when the path does not already end with `codebase.json`
+- `-x, --excludes <glob>` : Repeatable list of files/folders to exclude
 
 ### Programmatic API
 
@@ -79,8 +83,8 @@ import { generate, analyze } from '@bemedev/codebase';
 // Analyze the codebase
 const analysis = analyze({ src: 'src' });
 
-// Generate an analysis file
-await generate({ output: 'my-codebase.json', excludes: ['node_modules', 'dist'] });
+// Generate an analysis file (adds a .codebase.json suffix when missing)
+generate({ output: 'my-analysis', excludes: ['node_modules', 'dist'] });
 ```
 
 #### Managing dependencies programmatically
@@ -126,9 +130,15 @@ cleanup.all('my-project-src', '.project-codebase.json');
 
 Each file in `CODEBASE_ANALYSIS` can optionally declare `externalDependencies` (npm
 packages that must be added to the consuming project) and `scripts` (commands to run
-before the file is created). When `add` creates a file, it first installs the
-external dependencies using the project's package manager (`pnpm`, `npm`, `yarn` or
-`bun`), then runs the scripts, and finally writes the files.
+before the files are created). When `add` selects files, it computes the union of
+their `externalDependencies` and `scripts`, installs the dependencies using the
+project's package manager (`pnpm`, `npm`, `yarn` or `bun`), runs the scripts, and
+only then writes the files. If an installation or a script fails, no file is written
+and `add` returns `false`.
+
+The package manager is detected from the `packageManager` field of `package.json`,
+then from a lockfile (`pnpm-lock.yaml`, `yarn.lock`, `bun.lock`/`bun.lockb`,
+`package-lock.json` or `npm-shrinkwrap.json`), and defaults to `npm`.
 
 ```json
 {
@@ -213,46 +223,62 @@ The generated JSON file contains:
 {
   "STATS": { "files": 42, "imports": 156, "exports": 89 },
   "CODEBASE_ANALYSIS": {
-    "src/index.ts": {
-      "imports": ["./functions", "./types"],
-      "relativePath": "src/index.ts",
+    "index": {
+      "imports": [
+        {
+          "moduleSpecifier": "./functions",
+          "kind": "side-effect",
+          "isTypeOnly": false
+        }
+      ],
+      "relativePath": "index.ts",
       "text": "export * from './functions';"
     }
   }
 }
 ```
 
+`CODEBASE_ANALYSIS` is keyed by paths relative to `src/` with the `.ts`/`.tsx`
+extension removed (for example `functions/add`).
+
 ## 🏗️ Project structure
 
 ```
 src/
-├── cli/           # CLI interface
-├── functions/     # Core functions
-│   ├── add.ts     # Add dependencies
-│   ├── generate.ts # Generate analysis
-│   ├── init.ts    # Initialization
-│   ├── lift.ts    # Code pruning/tree shaking
-│   ├── remove.ts  # Removal
-│   └── softInit.ts # Soft initialization helper
-├── analyse.ts     # Analysis engine
-├── types.ts       # TypeScript definitions
-└── constants.ts   # Global constants
+├── cli/              # CLI interface
+├── functions/        # Core functions
+│   ├── add.ts        # Add files, install dependencies and run scripts
+│   ├── cleanup.ts    # Cleanup helpers
+│   ├── generate.ts   # Generate analysis
+│   ├── init.ts       # Initialization
+│   ├── install.ts    # Package manager detection, install and script runners
+│   ├── lift/         # Code pruning/tree shaking
+│   ├── remove.ts     # Removal
+│   └── softInit.ts   # Soft initialization helper
+├── analyse.ts        # Analysis engine
+├── analyse.utils.ts  # Analysis helpers and JSDoc generation
+├── exports.ts        # Export analysis
+├── helpers.ts        # Shared helpers
+├── imports.ts        # Import analysis
+├── schemas.ts        # Valibot schemas and inferred types
+├── types.ts          # TypeScript definitions
+└── constants.ts      # Global constants
 ```
 
 ## 🧪 Development scripts
 
 ```bash
-# Run tests
+# Run the test suite (builds the package first through `pretest`)
 pnpm test
 
-# Linting
-pnpm lint
+# Build the package
+vp run pack
 
-# Build
-pnpm build
+# Format the source
+vp fmt
 
-# Development mode with watch
-pnpm dev
+# Run the tests in watch mode
+pnpm test:watch
 ```
 
 ## 🎨 Examples
@@ -260,13 +286,13 @@ pnpm dev
 ### Analyze a React project
 
 ```bash
-codebase -o react-analysis.json node_modules public build
+codebase -o react-analysis -x node_modules -x public -x build
 ```
 
 ### Analyze a Node.js project
 
 ```bash
-codebase -o backend-analysis.json node_modules dist coverage
+codebase -o backend-analysis -x node_modules -x dist -x coverage
 ```
 
 ### Integrate into an NPM script
@@ -275,7 +301,7 @@ codebase -o backend-analysis.json node_modules dist coverage
 {
   "scripts": {
     "analyze": "codebase -o analysis/codebase.json",
-    "analyze:clean": "codebase -o analysis/clean.json node_modules dist lib build"
+    "analyze:clean": "codebase -o analysis/clean -x node_modules -x dist -x lib -x build"
   }
 }
 ```

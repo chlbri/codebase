@@ -5,6 +5,40 @@
 <details>
 <summary>
 
+## **[3.0.0] - 04/12/2026** => _10:33_
+
+</summary>
+
+- Remove the CommonJS build output and the `require` export condition; the package is
+  now ESM-only and `exports` exposes only `types` and `import`
+- Add `externalDependencies` and `scripts` to `FileAnalysis`, preserved by `generate`
+  and consumed by `add`
+- Enhance `add` to install the union of declared external dependencies with the
+  project package manager (`pnpm`, `npm`, `yarn` or `bun`), then run the declared
+  scripts before writing files, and return `false` when either step fails
+- Add `src/functions/install.ts` with `getPackageManager` (detection from the
+  `packageManager` field, then a lockfile, falling back to `npm`),
+  `installDependencies` and `runScripts`
+- Fix lift declaration pruning to collect every declaration of outside and namespace
+  exports, covering wildcard namespace exports and function overloads
+- Remove obsolete `wasForgotten()` guards from declaration and import pruning
+- Refactor tooling to Vite+ (`vp`): replace `rolldown.config.ts` and
+  `vitest.config.ts` with `vite.config.ts` and `vitest.setup.ts`
+- Refactor tests into dedicated packages under `packages/__tests__/` (`codebase`,
+  `real-implementation`, `real-nothing`, `real-relift`)
+- Refactor source files with `vp fmt` formatting
+- Update dependencies and devDependencies to the pnpm catalog (`catalog:`) and add
+  `@types/edit-json-file`
+- Remove the `rolldown` and `tsx` devDependencies
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[2.9.0] - 21/07/2026** => _18:00_
 
 </summary>
