@@ -35,6 +35,8 @@ export const FileAnalysisSchema = v.object({
   imports: v.array(ImportInfoSchema),
   exports: v.optional(v.array(ExportInfoSchema)),
   text: v.string(),
+  externalDependencies: v.optional(v.array(v.string())),
+  scripts: v.optional(v.array(v.string())),
 });
 
 // Schema for CodebaseAnalysis

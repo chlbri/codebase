@@ -11,6 +11,7 @@ import {
 } from '../helpers';
 import { CodebaseAnalysis, type FileAnalysis } from '../schemas';
 import type { NOmit } from '../types';
+import { installDependencies, runScripts } from './install';
 
 /**
  * Recursively processes the file analysis of a target file, scanning its imports
@@ -128,6 +129,16 @@ export const add = (
     const entries = new Set(
       pathsEntries.concat(additionals).filter(([, val]) => !!val),
     );
+
+    const analyses = Array.from(entries, ([, fileAnalysis]) => fileAnalysis);
+    const externalDependencies = analyses.flatMap(
+      ({ externalDependencies }) => externalDependencies ?? [],
+    );
+    const scripts = analyses.flatMap(({ scripts }) => scripts ?? []);
+
+    // Dependencies are added before running the scripts
+    if (!installDependencies(externalDependencies, cwd)) return false;
+    if (!runScripts(scripts, cwd)) return false;
 
     consoleStars();
     console.log(`🔧 Creation of files (${entries.size} files)...`);

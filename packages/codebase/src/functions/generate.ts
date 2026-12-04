@@ -20,7 +20,17 @@ export const transformJSON = (data: CodebaseAnalysis) => {
   let files = 0;
 
   const entries = Object.entries(data).map(
-    ([key, { imports: _imports, relativePath, text, exports: _exports }]) => {
+    ([
+      key,
+      {
+        imports: _imports,
+        relativePath,
+        text,
+        exports: _exports,
+        externalDependencies,
+        scripts,
+      },
+    ]) => {
       imports += _imports.length;
       exports += _exports?.length ?? 0;
       files++;
@@ -33,6 +43,9 @@ export const transformJSON = (data: CodebaseAnalysis) => {
           ({ moduleSpecifier }) => moduleSpecifier !== undefined,
         ),
       };
+
+      if (externalDependencies) value.externalDependencies = externalDependencies;
+      if (scripts) value.scripts = scripts;
 
       return [key, value] as const;
     },

@@ -122,6 +122,32 @@ cleanup('my-project-src');
 cleanup.all('my-project-src', '.project-codebase.json');
 ```
 
+#### External dependencies and scripts
+
+Each file in `CODEBASE_ANALYSIS` can optionally declare `externalDependencies` (npm
+packages that must be added to the consuming project) and `scripts` (commands to run
+before the file is created). When `add` creates a file, it first installs the
+external dependencies using the project's package manager (`pnpm`, `npm`, `yarn` or
+`bun`), then runs the scripts, and finally writes the files.
+
+```json
+{
+  "CODEBASE_ANALYSIS": {
+    "components/Tooltip": {
+      "relativePath": "components/Tooltip.ts",
+      "imports": [],
+      "externalDependencies": ["@floating-ui/react"],
+      "scripts": ["codegen:tooltip"],
+      "text": "..."
+    }
+  }
+}
+```
+
+A script that matches a key of the `scripts` field in `package.json` is run through
+the package manager (`<pm> run <script>`). Any other value is executed as a raw shell
+command.
+
 #### Pruning unused code programmatically
 
 You can use the `lift` function to prune unused declarations (references, types,
