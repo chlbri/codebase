@@ -11,13 +11,7 @@ import type { ENGLISH_LETTERS } from './constants';
  * @readonly
  * @author chlbri (bri_lvi@icloud.com)
  */
-export type PossibleString =
-  | string
-  | number
-  | bigint
-  | boolean
-  | null
-  | undefined;
+export type PossibleString = string | number | bigint | boolean | null | undefined;
 
 /**
  * ArrayS type - Auto-generated expression

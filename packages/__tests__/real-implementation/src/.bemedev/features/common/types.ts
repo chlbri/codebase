@@ -289,9 +289,7 @@ export type _UnionToIntersection2<U> = {
  * @readonly
  * @author chlbri (bri_lvi@icloud.com)
  */
-export type UnionToIntersection<U> = _UnionToIntersection2<
-  _UnionToIntersection1<U>
->;
+export type UnionToIntersection<U> = _UnionToIntersection2<_UnionToIntersection1<U>>;
 
 /**
  * UnionOmit type - Auto-generated expression
@@ -303,9 +301,7 @@ export type UnionToIntersection<U> = _UnionToIntersection2<
  * @readonly
  * @author chlbri (bri_lvi@icloud.com)
  */
-export type UnionOmit<T, K extends Keys> = T extends any
-  ? Omit<T, K>
-  : never;
+export type UnionOmit<T, K extends Keys> = T extends any ? Omit<T, K> : never;
 
 /**
  * UnionNOmit type - Auto-generated expression
@@ -330,9 +326,7 @@ export type UnionNOmit<T, K extends keyof T> = UnionOmit<T, K>;
  * @author chlbri (bri_lvi@icloud.com)
  */
 export type LastOfUnion<T> = (
-  (T extends any ? (x: () => T) => void : never) extends (
-    x: infer I,
-  ) => void
+  (T extends any ? (x: () => T) => void : never) extends (x: infer I) => void
     ? I
     : never
 ) extends () => infer U
@@ -378,11 +372,7 @@ export type Checker2<T = unknown> = (value: unknown) => value is T;
  * @readonly
  * @author chlbri (bri_lvi@icloud.com)
  */
-export type Equals<T, U> = T extends U
-  ? U extends T
-    ? true
-    : false
-  : false;
+export type Equals<T, U> = T extends U ? (U extends T ? true : false) : false;
 
 /**
  * Classe type - Auto-generated expression
@@ -394,9 +384,7 @@ export type Equals<T, U> = T extends U
  * @readonly
  * @author chlbri (bri_lvi@icloud.com)
  */
-export type Classe = {
-  [Symbol.hasInstance]: Fn<any, boolean>;
-};
+export type Classe = { [Symbol.hasInstance]: Fn<any, boolean> };
 
 /**
  * UndefinedHelper class - Auto-generated expression

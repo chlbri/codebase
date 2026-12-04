@@ -14,10 +14,6 @@ import permutations from './permutations/all';
  * @readonly
  * @author chlbri (bri_lvi@icloud.com)
  */
-const fn = expandFn(_index, {
-  multiply,
-  is,
-  permutations,
-});
+const fn = expandFn(_index, { multiply, is, permutations });
 
 export default fn;

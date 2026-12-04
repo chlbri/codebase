@@ -220,10 +220,7 @@ export type ValuesOf<T, U = any> = Extract<T[keyof T], U>;
  * @readonly
  * @author chlbri (bri_lvi@icloud.com)
  */
-export type ObjectValuesOf<T> = Exclude<
-  Extract<ValuesOf<T>, object>,
-  Array<any>
->;
+export type ObjectValuesOf<T> = Exclude<Extract<ValuesOf<T>, object>, Array<any>>;
 
 /**
  * ExpressO type - Auto-generated expression
@@ -252,9 +249,7 @@ export type ExpressO<T extends object> = {
 export type DeepExpressO<T extends object> =
   ExpressO<T> extends infer P1
     ? {
-        [K in keyof P1]: P1[K] extends object
-          ? DeepExpressO<P1[K]>
-          : P1[K];
+        [K in keyof P1]: P1[K] extends object ? DeepExpressO<P1[K]> : P1[K];
       }
     : never;
 
@@ -290,10 +285,7 @@ export type RequiredLow<T extends object> = ExpressO<_RequiredLow<T>>;
 export type DeepRequiredLow<T extends object> =
   RequiredLow<T> extends infer P1
     ? {
-        [K1 in keyof P1]: Exclude<
-          P1[K1],
-          undefined
-        > extends infer P2 extends object
+        [K1 in keyof P1]: Exclude<P1[K1], undefined> extends infer P2 extends object
           ? DeepRequiredLow<P2>
           : P1[K1];
       }
@@ -309,8 +301,7 @@ export type DeepRequiredLow<T extends object> =
  * @readonly
  * @author chlbri (bri_lvi@icloud.com)
  */
-export type Require<T, K extends keyof T> = NOmit<T, K> &
-  Required<Pick<T, K>>;
+export type Require<T, K extends keyof T> = NOmit<T, K> & Required<Pick<T, K>>;
 
 /**
  * RequiredBy type - Auto-generated expression
@@ -411,10 +402,13 @@ export type PickKeysNotBy<T, U> = keyof PickNotBy<T, U>;
  * @author chlbri (bri_lvi@icloud.com)
  */
 export type OnPropChangedMethods<T, I extends keyof T = keyof T> = T & {
-  [K in Extract<PickKeysBy<T, (...args: any) => any>, I> &
-    string as AddString<Capitalize<K>, 'on', 'Changed'>]: (
-    cb: (newValue: T[K]) => void,
-  ) => void;
+  [
+    K in Extract<PickKeysBy<T, (...args: any) => any>, I> & string as AddString<
+      Capitalize<K>,
+      'on',
+      'Changed'
+    >
+  ]: (cb: (newValue: T[K]) => void) => void;
 };
 
 /**
@@ -511,35 +505,26 @@ export type _FlatMapByKey<
 }
   ? K extends keyof T[_omit]
     ? T[_omit][K] extends infer TK extends object
-      ?
-          | _FlatMapByKey<
-              TK,
-              _omit,
-              _withChildren,
-              Delimiter,
-              `${Keys}${Delimiter}${K}`
-            >
-          | {
-              [key in DefaultK<Keys, Delimiter>]: WithChildren<
-                T,
-                _omit,
-                _withChildren
-              >;
-            }
-      : {
-          [key in DefaultK<Keys, Delimiter>]: WithChildren<
-            T,
+      ? | _FlatMapByKey<
+            TK,
             _omit,
-            _withChildren
-          >;
+            _withChildren,
+            Delimiter,
+            `${Keys}${Delimiter}${K}`
+          >
+        | {
+            [key in DefaultK<Keys, Delimiter>]: WithChildren<
+              T,
+              _omit,
+              _withChildren
+            >;
+          }
+      : {
+          [key in DefaultK<Keys, Delimiter>]: WithChildren<T, _omit, _withChildren>;
         }
     : never
   : {
-      [key in DefaultK<Keys, Delimiter>]: WithChildren<
-        T,
-        _omit,
-        _withChildren
-      >;
+      [key in DefaultK<Keys, Delimiter>]: WithChildren<T, _omit, _withChildren>;
     };
 
 // #region SubTypes
@@ -569,10 +554,7 @@ type NotFilterFlagsLow<Base, Condition> = {
  * @readonly
  * @author chlbri (bri_lvi@icloud.com)
  */
-export type AllowedNames<Base, Condition> = FilterFlags<
-  Base,
-  Condition
->[keyof Base];
+export type AllowedNames<Base, Condition> = FilterFlags<Base, Condition>[keyof Base];
 
 /**
  * NotAllowedNames type - Auto-generated expression
@@ -645,11 +627,9 @@ export type SubType<Base extends object, Condition> = Pick<
  * @author chlbri (bri_lvi@icloud.com)
  */
 export type DeepSubType<Base extends object, Condition> = {
-  [K in keyof Base as K extends AllowedNames<Base, Condition>
-    ? K
-    : never]: Base[K] extends object
-    ? DeepSubType<Base[K], Condition>
-    : Base[K];
+  [
+    K in keyof Base as K extends AllowedNames<Base, Condition> ? K : never
+  ]: Base[K] extends object ? DeepSubType<Base[K], Condition> : Base[K];
 };
 
 /**
@@ -678,11 +658,9 @@ export type NotSubType<Base extends object, Condition> = Pick<
  * @author chlbri (bri_lvi@icloud.com)
  */
 export type DeepNotSubType<Base extends object, Condition> = {
-  [K in keyof Base as K extends NotAllowedNames<Base, Condition>
-    ? K
-    : never]: Base[K] extends object
-    ? DeepNotSubType<Base[K], Condition>
-    : Base[K];
+  [
+    K in keyof Base as K extends NotAllowedNames<Base, Condition> ? K : never
+  ]: Base[K] extends object ? DeepNotSubType<Base[K], Condition> : Base[K];
 };
 
 /**
@@ -889,10 +867,7 @@ export type NoExtraKeys<T, Schema> = T extends Primitive
  * @readonly
  * @author chlbri (bri_lvi@icloud.com)
  */
-export type NoExtraKeysStrict<T extends Schema, Schema> = NoExtraKeys<
-  T,
-  Schema
->;
+export type NoExtraKeysStrict<T extends Schema, Schema> = NoExtraKeys<T, Schema>;
 
 /**
  * StateValue type - Auto-generated expression

@@ -1,5 +1,5 @@
-import { Fn } from '../types';
 import { expandFn } from '../../../globals/utils/expandFn';
+import { Fn } from '../types';
 
 type _PartialCallO_F = <T extends object, U extends T, R>(
   f: Fn<[arg: U], R>,

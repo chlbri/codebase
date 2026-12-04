@@ -31,11 +31,9 @@ export type IndexesOfArray<
 //   T extends readonly any[],
 // > = _DivideBy<N, T>['length'];
 
-type _TupleOf<
-  T,
-  N extends number,
-  R extends unknown[] = [],
-> = R['length'] extends N ? R : _TupleOf<T, N, [...R, T]>;
+type _TupleOf<T, N extends number, R extends unknown[] = []> = R['length'] extends N
+  ? R
+  : _TupleOf<T, N, [...R, T]>;
 
 /**
  * TupleOf type - Auto-generated expression
@@ -123,10 +121,7 @@ export type _NArrayOmit<
 export type NArrayOmit<
   T extends readonly object[],
   K extends keyof T[number] = never,
-> =
-  _NArrayOmit<T, K> extends infer N extends object
-    ? UnionToTuple<N>
-    : never;
+> = _NArrayOmit<T, K> extends infer N extends object ? UnionToTuple<N> : never;
 
 /**
  * ExtractArray type - Auto-generated expression
@@ -200,9 +195,7 @@ export type ReduceArrayS<T> = T extends AnyArray ? T[0] : T;
  * @author chlbri (bri_lvi@icloud.com)
  */
 export type ReduceDeepArray<T> =
-  ReduceArray<T> extends AnyArray
-    ? ReduceDeepArray<ReduceArray<T>>
-    : ReduceArray<T>;
+  ReduceArray<T> extends AnyArray ? ReduceDeepArray<ReduceArray<T>> : ReduceArray<T>;
 
 /**
  * ToArray type - Auto-generated expression

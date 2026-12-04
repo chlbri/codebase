@@ -18,9 +18,7 @@ import multiply from '../multiply';
  * @readonly
  * @author chlbri (bri_lvi@icloud.com)
  */
-const fn = <const T extends RuA>(
-  ...arr: T
-): TupleOf<T[number], T['length']>[] => {
+const fn = <const T extends RuA>(...arr: T): TupleOf<T[number], T['length']>[] => {
   const n = arr.length;
   if (n < 1) return [];
   const res: any = [];
