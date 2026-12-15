@@ -14,10 +14,26 @@ import {
 import { CodebaseAnalysisSchema } from './schemas';
 import { pathToDotNotation } from './utils';
 
+/**
+ * Options used to analyze a TypeScript codebase.
+ *
+ * @property src - The source directory to analyze.
+ * @property excludes - Optional glob pattern or list of patterns to exclude.
+ */
 export type AnalyzeOptions = { src: string; excludes?: string | string[] };
 
 /**
- * Analyzes all TypeScript files in src/ (except src/scripts/)
+ * Analyzes all TypeScript files in a source directory and returns a parsed
+ * {@linkcode CodebaseAnalysis}.
+ *
+ * Test and spec files are excluded automatically, configured path aliases are
+ * resolved, and each entry records its imports, exports, generated text and
+ * external dependencies.
+ *
+ * @param options - The analysis options of type {@linkcode AnalyzeOptions}.
+ * @param options.src - The source directory to analyze.
+ * @param options.excludes - Optional glob pattern or list of patterns to exclude.
+ * @returns The analyzed codebase of type {@linkcode CodebaseAnalysis}.
  */
 export const analyze = ({ src, excludes: _excludes }: AnalyzeOptions) => {
   console.log('🔍 Codebase analysis in progress...');

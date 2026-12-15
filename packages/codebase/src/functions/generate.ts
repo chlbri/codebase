@@ -10,7 +10,7 @@ import { CodebaseAnalysis } from '../schemas';
  * calculating metrics such as file count, import count, and export count.
  * It filters out any exports that lack a module specifier.
  *
- * @param data - The raw codebase analysis data.
+ * @param data - The raw {@linkcode CodebaseAnalysis} data.
  * @returns An object containing `STATS` (aggregated file, import, and export counts)
  * and `CODEBASE_ANALYSIS` (the cleaned analysis mappings).
  */
@@ -56,6 +56,13 @@ export const transformJSON = (data: CodebaseAnalysis) => {
   return { STATS, CODEBASE_ANALYSIS };
 };
 
+/**
+ * Options used to generate a codebase analysis file.
+ *
+ * @property output - Target file path for the generated JSON.
+ * @property excludes - File patterns or folders to exclude from the analysis.
+ * @property src - Source directory to analyze.
+ */
 export type GenerateOptions = {
   output?: string;
   excludes?: string[] | string;
@@ -66,10 +73,10 @@ export type GenerateOptions = {
  * Performs a codebase analysis on the source files and writes the structured results (JSON)
  * to an output file. It also prints statistical summaries of the files, imports, and exports found.
  *
- * @param options - Configuration options for the codebase generation.
- * @param options.output - The target file path for the codebase analysis JSON. Defaults to 'codebase.json'.
+ * @param options - Configuration options of type {@linkcode GenerateOptions}.
+ * @param options.output - The target file path for the codebase analysis JSON. Defaults to `DEFAULT_CODEBASE_FILE`.
  * @param options.excludes - File patterns or folders to exclude from the codebase analysis.
- * @param options.src - The source directory to run the analysis on. Defaults to 'src'.
+ * @param options.src - The source directory to run the analysis on. Defaults to `'src'`.
  * @returns True if the analysis was successfully written; exits the process with code 1 if an error is thrown.
  */
 export const generate = ({

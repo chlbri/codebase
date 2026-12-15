@@ -1,5 +1,26 @@
 ## CHANGELOG
 
+<details>
+<summary>
+
+## **[3.1.0] - 15/12/2026** => _13:57_
+
+</summary>
+
+- Add automatic `externalDependencies` extraction to `analyze` via
+  `getExternalDependencies`, collecting unique external package names from imports,
+  preserving scopes and dropping subpaths
+- Enhance `FileAnalysis` schema with optional `externalDependencies` entries
+- Remove `scripts` support from `FileAnalysis`, `transformJSON`, and `add`; `add` now
+  installs external dependencies only before writing files
+- Add JSDoc documentation to the modified analysis, import, schema, and generation
+  modules
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
 <br>
 
 <details>

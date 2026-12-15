@@ -5,6 +5,9 @@ import { SourceFile, SyntaxKind } from 'ts-morph';
 import { resolveModuleSpecifier } from './helpers';
 import type { ImportInfo } from './schemas';
 
+/**
+ * Set of Node.js built-in module names without the `node:` prefix.
+ */
 const BUILTIN_MODULES = new Set(
   builtinModules.map(moduleName => moduleName.replace(/^node:/, '')),
 );
@@ -12,6 +15,9 @@ const BUILTIN_MODULES = new Set(
 /**
  * Extracts the npm package name from a module specifier.
  * Scoped packages keep their scope, and subpaths are dropped.
+ *
+ * @param moduleSpecifier - The raw module specifier to normalize.
+ * @returns The npm package name.
  */
 const getPackageName = (moduleSpecifier: string) => {
   const parts = moduleSpecifier.split('/');
@@ -22,6 +28,9 @@ const getPackageName = (moduleSpecifier: string) => {
 /**
  * Lists the unique external packages imported by a file, excluding relative
  * imports, alias imports and Node.js built-in modules.
+ *
+ * @param imports - The imports of type {@linkcode ImportInfo} to inspect.
+ * @returns The unique external package names.
  */
 export const getExternalDependencies = (imports: ImportInfo[]): string[] => {
   const dependencies = imports
@@ -44,7 +53,10 @@ export const getExternalDependencies = (imports: ImportInfo[]): string[] => {
 };
 
 /**
- * Analyzes a file's imports
+ * Analyzes all static and dynamic imports of a source file.
+ *
+ * @param sourceFile - The ts-morph {@linkcode SourceFile} to analyze.
+ * @returns The analyzed imports of type {@linkcode ImportInfo}.
  */
 export const analyzeImports = (sourceFile: SourceFile): ImportInfo[] => {
   const imports: ImportInfo[] = [];
@@ -114,6 +126,12 @@ export const analyzeImports = (sourceFile: SourceFile): ImportInfo[] => {
   return imports;
 };
 
+/**
+ * Builds normalized import statement strings from analyzed imports.
+ *
+ * @param imports - The imports of type {@linkcode ImportInfo} to render.
+ * @returns The generated import statements.
+ */
 export const buildImportStrings = (imports: ImportInfo[]) => {
   return imports.map(imp => {
     switch (imp.kind) {

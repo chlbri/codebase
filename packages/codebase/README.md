@@ -14,8 +14,8 @@ source code.
 - **🔧 Automatic generation**: Creates detailed JSON analysis files
 - **⚡ Intuitive CLI**: Simple and effective command-line interface
 - **📦 Partial import**: Selective import of library parts
-- **📥 Dependency management**: Installs declared external dependencies and runs
-  scripts when adding files
+- **📥 Dependency management**: Detects external dependencies from imports and
+  installs them when adding files
 - **🎯 Flexible exclusion**: Ability to exclude specific files
 - **📈 Statistics**: Detailed reports about your codebase
 - **🧹 Code pruning**: Automatic removal of unused declarations, empty files, and
@@ -126,15 +126,18 @@ cleanup('my-project-src');
 cleanup.all('my-project-src', '.project-codebase.json');
 ```
 
-#### External dependencies and scripts
+#### External dependencies
 
 Each file in `CODEBASE_ANALYSIS` can optionally declare `externalDependencies` (npm
-packages that must be added to the consuming project) and `scripts` (commands to run
-before the files are created). When `add` selects files, it computes the union of
-their `externalDependencies` and `scripts`, installs the dependencies using the
-project's package manager (`pnpm`, `npm`, `yarn` or `bun`), runs the scripts, and
-only then writes the files. If an installation or a script fails, no file is written
-and `add` returns `false`.
+packages that must be added to the consuming project). `analyze` and `generate`
+populate this field automatically from a file's imports: unique external package
+names are collected, scoped packages keep their scope, and subpaths are dropped.
+Relative imports, path aliases and Node.js built-in modules are ignored.
+
+When `add` selects files, it computes the union of their `externalDependencies`,
+installs them using the project's package manager (`pnpm`, `npm`, `yarn` or `bun`),
+and only then writes the files. If an installation fails, no file is written and
+`add` returns `false`.
 
 The package manager is detected from the `packageManager` field of `package.json`,
 then from a lockfile (`pnpm-lock.yaml`, `yarn.lock`, `bun.lock`/`bun.lockb`,
@@ -147,16 +150,11 @@ then from a lockfile (`pnpm-lock.yaml`, `yarn.lock`, `bun.lock`/`bun.lockb`,
       "relativePath": "components/Tooltip.ts",
       "imports": [],
       "externalDependencies": ["@floating-ui/react"],
-      "scripts": ["codegen:tooltip"],
       "text": "..."
     }
   }
 }
 ```
-
-A script that matches a key of the `scripts` field in `package.json` is run through
-the package manager (`<pm> run <script>`). Any other value is executed as a raw shell
-command.
 
 #### Pruning unused code programmatically
 
@@ -247,11 +245,11 @@ extension removed (for example `functions/add`).
 src/
 ├── cli/              # CLI interface
 ├── functions/        # Core functions
-│   ├── add.ts        # Add files, install dependencies and run scripts
+│   ├── add.ts        # Add files and install dependencies
 │   ├── cleanup.ts    # Cleanup helpers
 │   ├── generate.ts   # Generate analysis
 │   ├── init.ts       # Initialization
-│   ├── install.ts    # Package manager detection, install and script runners
+│   ├── install.ts    # Package manager detection and dependency installation
 │   ├── lift/         # Code pruning/tree shaking
 │   ├── remove.ts     # Removal
 │   └── softInit.ts   # Soft initialization helper
