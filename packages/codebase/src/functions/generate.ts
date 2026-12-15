@@ -28,7 +28,6 @@ export const transformJSON = (data: CodebaseAnalysis) => {
         text,
         exports: _exports,
         externalDependencies,
-        scripts,
       },
     ]) => {
       imports += _imports.length;
@@ -45,7 +44,6 @@ export const transformJSON = (data: CodebaseAnalysis) => {
       };
 
       if (externalDependencies) value.externalDependencies = externalDependencies;
-      if (scripts) value.scripts = scripts;
 
       return [key, value] as const;
     },

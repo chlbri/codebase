@@ -1,7 +1,47 @@
+import { builtinModules } from 'module';
+
 import { SourceFile, SyntaxKind } from 'ts-morph';
 
 import { resolveModuleSpecifier } from './helpers';
 import type { ImportInfo } from './schemas';
+
+const BUILTIN_MODULES = new Set(
+  builtinModules.map(moduleName => moduleName.replace(/^node:/, '')),
+);
+
+/**
+ * Extracts the npm package name from a module specifier.
+ * Scoped packages keep their scope, and subpaths are dropped.
+ */
+const getPackageName = (moduleSpecifier: string) => {
+  const parts = moduleSpecifier.split('/');
+  if (moduleSpecifier.startsWith('@')) return parts.slice(0, 2).join('/');
+  return parts[0];
+};
+
+/**
+ * Lists the unique external packages imported by a file, excluding relative
+ * imports, alias imports and Node.js built-in modules.
+ */
+export const getExternalDependencies = (imports: ImportInfo[]): string[] => {
+  const dependencies = imports
+    .map(({ moduleSpecifier }) => moduleSpecifier)
+    .filter(moduleSpecifier => {
+      if (
+        moduleSpecifier.startsWith('.') ||
+        moduleSpecifier.startsWith('/') ||
+        moduleSpecifier.startsWith('#')
+      ) {
+        return false;
+      }
+
+      const bareSpecifier = moduleSpecifier.replace(/^node:/, '');
+      return !BUILTIN_MODULES.has(bareSpecifier);
+    })
+    .map(getPackageName);
+
+  return Array.from(new Set(dependencies));
+};
 
 /**
  * Analyzes a file's imports

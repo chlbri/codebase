@@ -12,14 +12,10 @@ import { join } from 'path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vite-plus/test';
 
 import { add } from '../../../../codebase/src/functions/add';
-import {
-  installDependencies,
-  runScripts,
-} from '../../../../codebase/src/functions/install';
+import { installDependencies } from '../../../../codebase/src/functions/install';
 
 vi.mock('../../../../codebase/src/functions/install', () => ({
   installDependencies: vi.fn(() => true),
-  runScripts: vi.fn(() => true),
 }));
 
 const file = (relativePath: string, extra: Record<string, unknown> = {}) => ({
@@ -47,7 +43,6 @@ describe('add', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(installDependencies).mockReturnValue(true);
-    vi.mocked(runScripts).mockReturnValue(true);
     const context = setup();
     original = context.cwd;
     tmp = context.tmp;
@@ -92,40 +87,19 @@ describe('add', () => {
     expect(existsSync(join(tmp, 'generated/feature/b.ts'))).toBe(true);
   });
 
-  test('#04 => installs unique dependencies and runs unique scripts', () => {
+  test('#04 => installs unique dependencies', () => {
     const analysis = {
-      a: {
-        ...file('a.ts'),
-        externalDependencies: ['one', 'two'],
-        scripts: ['script-a', 'script-b'],
-      },
-      b: {
-        ...file('b.ts'),
-        externalDependencies: ['two', 'three'],
-        scripts: ['script-b', 'script-c'],
-      },
+      a: { ...file('a.ts'), externalDependencies: ['one', 'two'] },
+      b: { ...file('b.ts'), externalDependencies: ['two', 'three'] },
     } as any;
 
     expect(add(analysis, '.project.json', 'a', 'b')).toBe(true);
 
     expect(installDependencies).toHaveBeenCalledWith(['one', 'two', 'three'], tmp);
-    expect(runScripts).toHaveBeenCalledWith(
-      ['script-a', 'script-b', 'script-c'],
-      tmp,
-    );
   });
 
   test('#05 => stops when the dependencies cannot be installed', () => {
     vi.mocked(installDependencies).mockReturnValue(false);
-    const analysis = { a: file('a.ts') } as any;
-
-    expect(add(analysis, '.project.json', 'a')).toBe(false);
-    expect(runScripts).not.toHaveBeenCalled();
-    expect(existsSync(join(tmp, 'generated/a.ts'))).toBe(false);
-  });
-
-  test('#06 => stops when a script fails', () => {
-    vi.mocked(runScripts).mockReturnValue(false);
     const analysis = { a: file('a.ts') } as any;
 
     expect(add(analysis, '.project.json', 'a')).toBe(false);

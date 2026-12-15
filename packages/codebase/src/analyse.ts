@@ -6,7 +6,11 @@ import * as v from 'valibot';
 import { addJSDocToSourceText } from './analyse.utils';
 import { analyzeExports } from './exports';
 import { toArray } from './helpers';
-import { analyzeImports, buildImportStrings } from './imports';
+import {
+  analyzeImports,
+  buildImportStrings,
+  getExternalDependencies,
+} from './imports';
 import { CodebaseAnalysisSchema } from './schemas';
 import { pathToDotNotation } from './utils';
 
@@ -53,6 +57,7 @@ export const analyze = ({ src, excludes: _excludes }: AnalyzeOptions) => {
     // #region Analyze imports and exports
     const imports = analyzeImports(sourceFile);
     const exports = analyzeExports(sourceFile);
+    const externalDependencies = getExternalDependencies(imports);
     // #endregion
 
     // Build imports from fileAnalysis.imports
@@ -75,6 +80,7 @@ ${_text}
       imports,
       exports,
       text,
+      externalDependencies,
     };
 
     processedCount++;

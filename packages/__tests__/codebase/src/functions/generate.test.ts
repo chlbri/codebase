@@ -27,7 +27,6 @@ const analysis = {
       },
     ],
     externalDependencies: ['lib-a'],
-    scripts: ['echo a'],
   },
   b: { relativePath: 'b.ts', imports: [], text: 'export const b = 2;' },
 } as any;
@@ -38,7 +37,6 @@ describe('transformJSON', () => {
 
     expect(result.STATS).toEqual({ files: 2, imports: 1, exports: 2 });
     expect(result.CODEBASE_ANALYSIS.a.externalDependencies).toEqual(['lib-a']);
-    expect(result.CODEBASE_ANALYSIS.a.scripts).toEqual(['echo a']);
     expect(result.CODEBASE_ANALYSIS.a.exports).toHaveLength(1);
     expect(result.CODEBASE_ANALYSIS.a.exports[0].moduleSpecifier).toBe('./b');
   });

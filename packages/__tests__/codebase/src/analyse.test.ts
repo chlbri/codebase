@@ -43,4 +43,28 @@ describe('analyze', () => {
     expect(result).not.toHaveProperty('skip');
     expect(result).not.toHaveProperty('skip.test');
   });
+
+  test('#02 => sets externalDependencies from external imports', () => {
+    mkdirSync(join(tmp, 'src'), { recursive: true });
+    writeFileSync(
+      join(tmp, 'tsconfig.json'),
+      JSON.stringify({ compilerOptions: {} }),
+    );
+    writeFileSync(
+      join(tmp, 'src/file.ts'),
+      `
+import { a } from 'lib-a';
+import { b } from 'lib-a/subpath';
+import { c } from '@scope/lib/subpath';
+import { d } from './local';
+import { e } from 'fs';
+import { f } from 'node:path';
+export const value = [a, b, c, d, e, f];
+`,
+    );
+
+    const result = analyze({ src: 'src' });
+
+    expect(result.file?.externalDependencies).toEqual(['lib-a', '@scope/lib']);
+  });
 });
